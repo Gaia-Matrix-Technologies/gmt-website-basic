@@ -50,6 +50,14 @@ export function maskEmail(email) {
   return `${email[0]}***${email.slice(email.lastIndexOf('@'))}`;
 }
 
+// Brevo's message explains account problems, such as a wrong key or a blocked server.
+// Other messages can quote the enquiry, so only their short error code is logged.
+async function rejectionReason(result) {
+  const { code, message } = await result.json().catch(() => ({}));
+  const reason = [401, 403].includes(result.status) ? message : code;
+  return String(reason ?? 'no reason given').replace(/\s+/g, ' ').slice(0, 200);
+}
+
 export function createRateLimiter(now = Date.now) {
   let windowStart = now();
   let total = 0;
@@ -113,8 +121,7 @@ export function createApp({ apiKey, from, to, allowedOrigins, fetchImpl = fetch 
         signal: AbortSignal.timeout(15_000),
       });
       if (!result.ok) {
-        // Log the status only: never log enquiry contents.
-        console.error(`Brevo rejected the email with status ${result.status}`);
+        console.error(`Brevo rejected the email with status ${result.status}: ${await rejectionReason(result)}`);
         return reply(502, { ok: false });
       }
       // The message ID finds the full email in Brevo's own logs.

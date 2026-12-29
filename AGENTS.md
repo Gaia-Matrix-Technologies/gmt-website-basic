@@ -62,11 +62,12 @@ render.yaml                hosting configuration for both services
 **Privacy**
 - Load analytics only through `AnalyticsConsent.astro`, after consent. Keep fonts self-hosted.
 - When a provider changes (Render, Brevo, Google Analytics), update both privacy policies.
-- Never log or store enquiry contents. Logs may hold only a masked sender address and Brevo's message ID. Never commit API keys.
+- Never log or store enquiry contents. Logs may hold only a masked sender address, Brevo's message ID and its reason for a rejection. Never commit API keys.
 
 **Request form**
 - Field names in `RequestForm.astro` must match `FIELDS` in `form-service/server.mjs`.
 - Show success only when the service returns `ok: true`.
+- The browser must call `/api/form` on the website's own domain, which Render rewrites to the service. Ad blockers block `onrender.com`, so never call it directly.
 - The free service sleeps when idle, so the form waits for `/health` before sending. Keep that.
 - Send email through Brevo's HTTP API: Render's free plan blocks SMTP.
 

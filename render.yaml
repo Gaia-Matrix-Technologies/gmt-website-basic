@@ -4,6 +4,14 @@ services:
     runtime: static
     buildCommand: npm run build
     staticPublishPath: ./dist
+    routes:
+      # Same domain as the website, so ad blockers do not block the form.
+      - type: rewrite
+        source: /api/form/*
+        destination: https://gmt-form-service.onrender.com/*
+    envVars:
+      - key: PUBLIC_FORM_ENDPOINT
+        value: /api/form
 
   # Emails the website's request form. See "Request Form" in AGENTS.md.
   - type: web

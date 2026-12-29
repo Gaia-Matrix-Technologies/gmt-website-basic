@@ -45,7 +45,7 @@ git switch main
 
 | Service | Variable | Purpose |
 |---|---|---|
-| `gmt-website` | `PUBLIC_FORM_ENDPOINT` | Address of the form service, without a path |
+| `gmt-website` | `PUBLIC_FORM_ENDPOINT` | `/api/form` |
 | `gmt-website` | `PUBLIC_GA_MEASUREMENT_ID` | Google Analytics (optional) |
 | `gmt-form-service` | `BREVO_API_KEY` | Sends the emails. Keep it secret. |
 | `gmt-form-service` | `CONTACT_FROM` | Sender address verified in Brevo |
@@ -73,8 +73,13 @@ cannot process forms. It runs on the free plans of Render and Brevo.
    | Health check path | `/health` |
 
    Add its four variables from the table above. The value for `ALLOWED_ORIGINS` is in `render.yaml`.
-3. Set `PUBLIC_FORM_ENDPOINT` on `gmt-website` to the new service's address and redeploy.
-4. Send a test in both languages. Check the spam folder too.
+3. On `gmt-website`, open **Redirects/Rewrites** and add a **Rewrite** from `/api/form/*` to
+   `https://gmt-form-service.onrender.com/*`. Ad blockers block the `onrender.com` address directly.
+   Then set `PUBLIC_FORM_ENDPOINT` to `/api/form` and redeploy.
+4. In Brevo, open **Settings > Security > Authorized IPs** and add the ranges that Render shows under
+   **Connect** on `gmt-form-service`. Otherwise Brevo can start blocking the service after 30 days.
+5. Send a test in both languages. Repeat this every two months: Brevo turns off a key after 90 days
+   without use. Check the spam folder too.
 
 The free service sleeps after 15 quiet minutes, so the first enquiry after that can
 take about a minute to send. If sending fails, visitors see the contact email address.

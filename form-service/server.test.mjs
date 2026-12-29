@@ -9,14 +9,14 @@ const VALID = {
   organisation_type: 'other', interest: 'heating', message: 'Hello', language: 'en', nda_interest: 'yes',
 };
 
-async function run(t, { status = 201, fail = false } = {}) {
+async function run(t, { status = 201, fail = false, reply = { messageId: '<id-1>' } } = {}) {
   const sent = [];
   const app = createApp({
     apiKey: 'test', from: 'from@example.com', to: 'to@example.com', allowedOrigins: [ORIGIN],
     fetchImpl: async (url, options) => {
       if (fail) throw new Error('offline');
       sent.push(JSON.parse(options.body));
-      return new Response('{"messageId":"<id-1>"}', { status });
+      return Response.json(reply, { status });
     },
   }).listen(0);
   await once(app, 'listening');
@@ -55,8 +55,17 @@ test('drops spam without sending an email', async (t) => {
 });
 
 test('reports failure when the email provider rejects or is unreachable', async (t) => {
-  assert.equal((await (await run(t, { status: 401 })).post(VALID)).status, 502);
+  const log = t.mock.method(console, 'error', () => {});
+  const blocked = { code: 'unauthorized', message: 'unrecognised IP address' };
+  const invalid = { code: 'invalid_parameter', message: 'ada@example.com is not valid' };
+  assert.equal((await (await run(t, { status: 401, reply: blocked })).post(VALID)).status, 502);
+  assert.equal((await (await run(t, { status: 400, reply: invalid })).post(VALID)).status, 502);
   assert.equal((await (await run(t, { fail: true })).post(VALID)).status, 500);
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments[0]), [
+    'Brevo rejected the email with status 401: unrecognised IP address',
+    'Brevo rejected the email with status 400: invalid_parameter',
+    'Request failed: Error',
+  ]);
 });
 
 test('limits repeated submissions', async (t) => {
