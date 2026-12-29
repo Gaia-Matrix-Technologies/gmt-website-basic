@@ -45,6 +45,11 @@ export function buildEmail(values, { from, to }) {
   };
 }
 
+// Keeps full visitor addresses out of the logs: ada@example.com -> a***@example.com
+export function maskEmail(email) {
+  return `${email[0]}***${email.slice(email.lastIndexOf('@'))}`;
+}
+
 export function createRateLimiter(now = Date.now) {
   let windowStart = now();
   let total = 0;
@@ -112,6 +117,9 @@ export function createApp({ apiKey, from, to, allowedOrigins, fetchImpl = fetch 
         console.error(`Brevo rejected the email with status ${result.status}`);
         return reply(502, { ok: false });
       }
+      // The message ID finds the full email in Brevo's own logs.
+      const { messageId = 'unknown' } = await result.json().catch(() => ({}));
+      console.log(`Enquiry sent: from ${maskEmail(submission.values.email)}, Brevo ID ${messageId}`);
       return reply(200, { ok: true });
     } catch (error) {
       console.error(`Request failed: ${error.name}`);

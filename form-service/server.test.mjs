@@ -16,7 +16,7 @@ async function run(t, { status = 201, fail = false } = {}) {
     fetchImpl: async (url, options) => {
       if (fail) throw new Error('offline');
       sent.push(JSON.parse(options.body));
-      return new Response('{}', { status });
+      return new Response('{"messageId":"<id-1>"}', { status });
     },
   }).listen(0);
   await once(app, 'listening');
@@ -29,11 +29,13 @@ async function run(t, { status = 201, fail = false } = {}) {
 
 test('forwards a valid enquiry with a safe subject and reply address', async (t) => {
   const { sent, post } = await run(t);
+  const log = t.mock.method(console, 'log', () => {});
   const response = await post(VALID);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
   assert.equal(sent[0].replyTo.email, 'ada@example.com');
   assert.doesNotMatch(sent[0].subject, /[\r\n]/);
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments[0]), ['Enquiry sent: from a***@example.com, Brevo ID <id-1>']);
 });
 
 test('rejects missing fields, bad emails, missing consent, oversized bodies and other origins', async (t) => {
