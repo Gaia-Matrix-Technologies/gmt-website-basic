@@ -4,6 +4,7 @@ import Backdrop from '../../components/Backdrop.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ContactCard from '../../components/ContactCard.astro';
+import EnergyDiagram from '../../components/EnergyDiagram.astro';
 import RequestForm from '../../components/RequestForm.astro';
 import company from '../../data/company.json';
 ---
@@ -61,9 +62,11 @@ import company from '../../data/company.json';
               </div>
 
               <div class="stat">
-                <strong>100%</strong>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5" />
+                </svg>
                 <span>
-                  recyclable design of our products
+                  Designed for full recyclability
                 </span>
               </div>
             </div>
@@ -76,11 +79,7 @@ import company from '../../data/company.json';
                 Nanotechnology / Energy / Future
               </span>
 
-              <div
-                class="graphic"
-                aria-label="Abstract illustration of a nanotechnology-based energy system"
-                role="img">
-              </div>
+              <EnergyDiagram currentLang="en" />
 
               <span class="instrument-value">
                 Sustainable<br>
@@ -492,8 +491,7 @@ import company from '../../data/company.json';
               </h2>
 
               <p>
-                We are internationally connected through our renowned industry
-                partners. If you want to become an integral part of this
+                We work with international industry partners. If you want to become an integral part of this
                 network, we can safeguard the future of current and future
                 generations together.
               </p>
@@ -508,53 +506,13 @@ import company from '../../data/company.json';
         </div>
       </section>
 
-      <!-- Future -->
-      <section class="section opportunity">
-        <div class="content">
-          <div class="opportunity-layout">
-            <div class="opportunity-copy">
-              <p class="meta">
-                Future / 08
-              </p>
-
-              <h2>
-                A quantum leap.
-              </h2>
-
-              <p>
-                Our nanotechnology takes a new approach to energy generation. The
-                goal is to make buildings and infrastructure less dependent on
-                fossil fuels.
-              </p>
-
-              <p>
-                We see our approach as the beginning of a journey we would
-                like to take with you as customers and/or investors.
-              </p>
-
-              <p>
-                We welcome conversations with investors who want to support energy
-                independence, environmental protection and security for the long
-                term.
-              </p>
-            </div>
-
-            <div class="opportunity-action">
-              <a class="action primary" href="#nda">
-                Request Access
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- NDA / Technical Evidence -->
       <section class="section" id="nda">
         <div class="content">
           <div class="nda">
             <div class="nda-intro">
               <p class="meta">
-                Technical Evidence / 09
+                Technical Evidence / 08
               </p>
 
               <h2>
@@ -566,6 +524,12 @@ import company from '../../data/company.json';
                 qualified cooperation partners with further technical
                 information and evidence in a protected setting.
               </p>
+
+              <div class="actions">
+                <a class="action primary" href="#request">
+                  Request Access
+                </a>
+              </div>
             </div>
 
             <div class="points">
@@ -614,7 +578,7 @@ import company from '../../data/company.json';
           </div>
 
           <!-- Form -->
-          <div class="form-area">
+          <div class="form-area" id="request">
             <div class="form-head">
               <div>
                 <p class="meta">
@@ -643,7 +607,7 @@ import company from '../../data/company.json';
           <div class="section-head">
             <div>
               <p class="meta">
-                Contact / 10
+                Contact / 09
               </p>
 
               <h2>

@@ -1,0 +1,155 @@
+---
+import { DEFAULT_LANGUAGE, getSupportedLanguage } from '../data/languages.mjs';
+
+interface Props {
+  currentLang?: string;
+}
+
+const labelsByLanguage = {
+  en: {
+    title: 'Cross-section of a building: solar panels on the roof supply lighting, heating and energy storage in the basement',
+    power: 'Photovoltaics',
+    light: 'Lighting',
+    heat: 'Heating',
+    storage: 'Storage',
+  },
+  de: {
+    title: 'Querschnitt eines Gebäudes: Solarmodule auf dem Dach versorgen Beleuchtung, Heizung und den Energiespeicher im Keller',
+    power: 'Photovoltaik',
+    light: 'Licht',
+    heat: 'Heizung',
+    storage: 'Speicher',
+  },
+} as const;
+
+const language = getSupportedLanguage(Astro.props.currentLang ?? DEFAULT_LANGUAGE) as keyof typeof labelsByLanguage;
+const labels = labelsByLanguage[language];
+---
+
+<svg class="diagram" viewBox="0 0 640 330" role="img" aria-label={labels.title}>
+  <defs>
+    <radialGradient id="lamp-glow">
+      <stop offset="0" stop-color="#34d399" stop-opacity=".4" />
+      <stop offset="1" stop-color="#34d399" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Building -->
+  <g class="structure">
+    <path d="M40 232H600" class="ground" />
+    <path d="M214 122V302H426V122" />
+    <path d="M196 132L320 40L444 132" />
+    <path d="M320 126V232" class="inner" />
+    <path d="M214 126H426" class="inner" />
+  </g>
+
+  <!-- Solar panels, parallel to the right roof slope -->
+  <g class="panel" transform="translate(334 38) rotate(36.6)">
+    <rect width="112" height="11" />
+    <path d="M28 0V11M56 0V11M84 0V11" />
+  </g>
+
+  <!-- Energy flow from the roof to lamp, radiator and battery -->
+  <g class="flow">
+    <path d="M378 84V108H320V252" />
+    <path d="M320 108H267V142" />
+    <path d="M320 200H350" />
+  </g>
+
+  <!-- Lamp -->
+  <circle cx="267" cy="166" r="46" fill="url(#lamp-glow)" />
+  <path class="light" d="M251 160A16 16 0 0 1 283 160Z" />
+  <circle class="bulb" cx="267" cy="165" r="4" />
+
+  <!-- Radiator -->
+  <g class="heat">
+    <rect x="350" y="188" width="54" height="30" rx="3" />
+    <path d="M361 194V212M372 194V212M383 194V212M394 194V212" />
+    <path d="M364 178q-5 -6 0 -12t0 -12M377 178q-5 -6 0 -12t0 -12M390 178q-5 -6 0 -12t0 -12" />
+  </g>
+
+  <!-- Battery -->
+  <g class="storage">
+    <rect x="276" y="252" width="82" height="34" rx="4" />
+    <path d="M358 263H363V275H358" />
+    <path class="charge" d="M283 259H297V279H283ZM302 259H316V279H302ZM321 259H335V279H321Z" />
+  </g>
+
+  <!-- Labels -->
+  <g class="leader">
+    <path d="M420 82H456" />
+    <path d="M184 166H232" />
+    <path d="M410 203H456" />
+    <path d="M184 269H270" />
+  </g>
+  <g class="label">
+    <text x="464" y="82">{labels.power}</text>
+    <text x="176" y="166" text-anchor="end">{labels.light}</text>
+    <text x="464" y="203">{labels.heat}</text>
+    <text x="176" y="269" text-anchor="end">{labels.storage}</text>
+  </g>
+</svg>
+
+<style>
+  .diagram {
+    display: block;
+    fill: none;
+    height: auto;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    width: 100%;
+  }
+
+  .structure {
+    stroke: var(--muted-soft);
+  }
+
+  .ground,
+  .inner {
+    opacity: .4;
+  }
+
+  .panel,
+  .storage {
+    stroke: var(--cyan-hot);
+  }
+
+  .panel rect {
+    fill: rgba(34, 211, 238, .2);
+  }
+
+  .flow {
+    stroke: var(--green);
+    stroke-dasharray: 1 6;
+    stroke-width: 2;
+  }
+
+  .light,
+  .heat {
+    stroke: var(--green-hot);
+  }
+
+  .bulb,
+  .charge {
+    fill: var(--green-hot);
+    stroke: none;
+  }
+
+  .leader {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+
+  .label {
+    dominant-baseline: middle;
+    fill: var(--text-soft);
+    font: 500 13px var(--mono);
+  }
+
+  @media (max-width: 620px) {
+    .label {
+      font-size: 20px;
+    }
+  }
+</style>

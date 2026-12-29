@@ -423,20 +423,57 @@ h3 {
     transform var(--ease);
 }
 
-.action.primary {
-  background: linear-gradient(
-    135deg,
-    var(--green),
-    var(--cyan)
-  );
-  border: 1px solid transparent;
-  box-shadow: 0 0 20px rgba(6, 182, 212, .18);
-  color: var(--bg);
+/* Main buttons: a glowing light travels around the edge of the gradient. */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
-.action.primary:hover {
-  box-shadow: 0 0 30px rgba(16, 185, 129, .35);
-  transform: translateY(-2px);
+.action.primary {
+  background: transparent;
+  border: 0;
+  color: var(--bg);
+  isolation: isolate;
+  position: relative;
+}
+
+.action.primary::before,
+.action.primary::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.action.primary::before {
+  animation: travel-border 9s linear infinite;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0 65%,
+    var(--cyan-hot) 82%,
+    #fff 96%,
+    transparent
+  );
+  border-radius: 8px;
+  filter: drop-shadow(0 0 3px rgb(34 211 238 / .7));
+  inset: 0;
+}
+
+.action.primary::after {
+  background: linear-gradient(135deg, var(--green), var(--cyan));
+  border-radius: 7px;
+  inset: 1px;
+  transition: filter var(--ease);
+}
+
+.action.primary:hover::after {
+  filter: brightness(1.12);
+}
+
+@keyframes travel-border {
+  to {
+    --border-angle: 360deg;
+  }
 }
 
 .action.secondary {
@@ -488,6 +525,17 @@ h3 {
   text-shadow: 0 0 18px rgba(16, 185, 129, .16);
 }
 
+.stat svg {
+  display: block;
+  fill: none;
+  height: 1.55rem;
+  stroke: var(--green-hot);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 1.55rem;
+}
+
 .stat span {
   color: var(--muted);
   display: block;
@@ -524,71 +572,6 @@ h3 {
 .instrument-value {
   color: var(--green-hot);
   text-align: right;
-}
-
-.graphic {
-  aspect-ratio: 2.5 / 1;
-  background:
-    linear-gradient(
-      90deg,
-      transparent 49.5%,
-      rgba(6, 182, 212, .35) 50%,
-      transparent 50.5%
-    ),
-    linear-gradient(
-      0deg,
-      transparent 49.5%,
-      rgba(16, 185, 129, .3) 50%,
-      transparent 50.5%
-    ),
-    linear-gradient(
-      135deg,
-      rgba(6, 182, 212, .08),
-      rgba(16, 185, 129, .025)
-    );
-  background-size: 28px 28px, 28px 28px, auto;
-  border: 1px solid var(--border-strong);
-  overflow: hidden;
-  position: relative;
-}
-
-.graphic::before {
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(34, 211, 238, .85),
-      transparent
-    );
-  content: "";
-  height: 1px;
-  left: -20%;
-  position: absolute;
-  top: 50%;
-  transform: rotate(-7deg);
-  width: 140%;
-}
-
-.graphic::after {
-  background:
-    radial-gradient(
-      circle at 28% 64%,
-      var(--green) 0 3px,
-      transparent 4px
-    ),
-    radial-gradient(
-      circle at 53% 42%,
-      var(--cyan-hot) 0 3px,
-      transparent 4px
-    ),
-    radial-gradient(
-      circle at 75% 57%,
-      var(--green-hot) 0 3px,
-      transparent 4px
-    );
-  content: "";
-  inset: 0;
-  position: absolute;
 }
 
 /* ---------------------------------------
@@ -847,20 +830,6 @@ blockquote {
    Opportunity
 --------------------------------------- */
 
-.opportunity {
-  background:
-    radial-gradient(
-      circle at 15% 50%,
-      rgba(16, 185, 129, .055),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 85% 50%,
-      rgba(6, 182, 212, .055),
-      transparent 30%
-    );
-}
-
 .opportunity-layout {
   align-items: end;
   display: grid;
@@ -930,6 +899,7 @@ blockquote {
 --------------------------------------- */
 
 .form-area {
+  scroll-margin-top: 72px;
   border-top: 1px solid var(--divider);
   margin-top: 70px;
   padding-top: 48px;
@@ -1391,10 +1361,6 @@ textarea:focus-visible {
     text-align: left;
   }
 
-  .graphic {
-    order: 2;
-  }
-
   .instrument-value {
     order: 3;
   }
@@ -1608,5 +1574,9 @@ textarea:focus-visible {
   html {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+  }
+
+  .action.primary::before {
+    animation: none;
   }
 }

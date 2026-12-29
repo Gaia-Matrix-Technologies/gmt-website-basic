@@ -18,6 +18,7 @@ src/
     Footer.astro           footer links, "Cookie settings" button
     RequestForm.astro      form markup, text in both languages, sending logic
     ContactCard.astro      contact person
+    EnergyDiagram.astro    homepage building drawing (inline SVG, labels in both languages)
     AnalyticsConsent.astro consent banner; the only place that loads analytics
     Backdrop.astro         decorative background
   data/
