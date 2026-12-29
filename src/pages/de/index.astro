@@ -665,9 +665,17 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
             <form
               class="form"
               id="investor-form"
-              action="#"
+              name="access-request"
               method="POST"
+              data-netlify="true"
+              data-netlify-honeypot="bot-field"
             >
+              <input type="hidden" name="form-name" value="access-request">
+              <input type="hidden" name="language" value="de">
+              <p class="form-trap" aria-hidden="true">
+                <input name="bot-field" tabindex="-1" autocomplete="off">
+              </p>
+
               <div class="field">
                 <label for="name">
                   Name *
@@ -866,11 +874,18 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
                 </button>
 
                 <p class="note">
-                  Ihre Angaben werden zur Bearbeitung Ihrer Anfrage verwendet.
-                  Bitte ergänzen Sie vor dem Livegang einen Link zu Ihrer
-                  Datenschutzerklärung und passen Sie diesen Hinweis an Ihre
-                  tatsächliche Datenverarbeitung an.
+                  Ihre Angaben werden zur Bearbeitung Ihrer Anfrage verwendet. Siehe
+                  <a href="/de/legal">Datenschutzerklärung</a>.
                 </p>
+                <div role="status">
+                  <p class="form-success" data-form-success hidden>
+                    Vielen Dank. Ihre Anfrage wurde gesendet. Wir melden uns persönlich bei Ihnen.
+                  </p>
+                  <p class="form-error" data-form-error hidden>
+                    Ihre Anfrage konnte nicht gesendet werden. Bitte schreiben Sie uns stattdessen eine E-Mail:
+                    <a href={`mailto:${company.contact.email}`}>{company.contact.email}</a>
+                  </p>
+                </div>
               </div>
             </form>
           </div>

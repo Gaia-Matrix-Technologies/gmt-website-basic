@@ -61,6 +61,8 @@ const footerContentByLanguage = {
 } as const;
 
 const footerContent = footerContentByLanguage[currentLanguage as Language] ?? footerContentByLanguage[DEFAULT_LANGUAGE as Language];
+const hasAnalytics = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID || import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN);
+const cookieSettingsLabel = { en: 'Cookie settings', de: 'Cookie-Einstellungen' }[currentLanguage];
 const footerCity = LOCALIZED_CITY_NAMES[currentLanguage] ?? company.address.city;
 const footerCountry = LOCALIZED_COUNTRY_NAMES[currentLanguage] ?? LOCALIZED_COUNTRY_NAMES[DEFAULT_LANGUAGE];
 ---
@@ -96,6 +98,9 @@ const footerCountry = LOCALIZED_COUNTRY_NAMES[currentLanguage] ?? LOCALIZED_COUN
           {footerContent.legalLinks.map((link) => (
             <li><a href={link.href}>{link.label}</a></li>
           ))}
+          {hasAnalytics && (
+            <li><button type="button" data-open-consent>{cookieSettingsLabel}</button></li>
+          )}
         </ul>
       </div>
 
@@ -164,14 +169,20 @@ const footerCountry = LOCALIZED_COUNTRY_NAMES[currentLanguage] ?? LOCALIZED_COUN
     gap: 10px;
   }
 
-  .footer-links a {
+  .footer-links a,
+  .footer-links button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
     color: var(--muted-soft);
     font: 500 0.72rem/1.4 var(--mono);
     text-decoration: none;
     transition: color var(--ease);
   }
 
-  .footer-links a:hover {
+  .footer-links a:hover,
+  .footer-links button:hover {
     color: var(--cyan-hot);
   }
 

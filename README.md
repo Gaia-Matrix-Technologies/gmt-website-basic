@@ -22,10 +22,13 @@ Modern, fast, and responsive website for **Gaia Matrix Technologies AG** built w
 
 ```text
 ├── public/
-│   └── favicon.ico          # Site favicon
+│   ├── favicon.ico          # Site favicon
+│   ├── og-image.png         # Social sharing preview
+│   └── robots.txt
 ├── src/
 │   ├── components/          # Reusable UI components
 │   │   ├── Backdrop.astro   # Animated background grid & glow orbs
+│   │   ├── AnalyticsConsent.astro # Consent banner & analytics loading
 │   │   ├── Header.astro     # Sticky navigation & language switcher
 │   │   └── Footer.astro     # Extensible 4-column footer
 │   ├── data/
@@ -34,6 +37,8 @@ Modern, fast, and responsive website for **Gaia Matrix Technologies AG** built w
 │   ├── layouts/
 │   │   └── Layout.astro     # Base HTML shell & global scripts
 │   ├── pages/
+│   │   ├── 404.astro        # Bilingual not-found page
+│   │   ├── sitemap.xml.ts   # Sitemap
 │   │   ├── index.astro      # Root router with language detection
 │   │   ├── en/              # English pages (/en, /en/impressum, /en/legal)
 │   │   └── de/              # German pages (/de, /de/impressum, /de/legal)
@@ -71,7 +76,8 @@ npm run preview
 
 ### Analytics
 
-Analytics are disabled by default. Enable one of the supported providers by
+Analytics are disabled by default. When enabled, they load only after the visitor
+accepts the consent banner. Enable one of the supported providers by
 setting public environment variables in your hosting platform before building:
 
 ```bash
@@ -88,9 +94,18 @@ PUBLIC_PLAUSIBLE_SCRIPT_SRC=https://plausible.io/js/script.js
 For EU/Swiss compliance, confirm the final provider setup with your privacy
 policy and consent requirements before enabling analytics in production.
 
+### Request form
+
+The form uses Netlify Forms, so it stores submissions only when Netlify hosts the
+site. Elsewhere it shows an error with the contact email address. See `AGENTS.md`
+for setup.
+
 ---
 
 ## 🚀 Deployment
+
+The live site currently runs on Render. See `AGENTS.md` for the branch flow and
+the steps to move to Netlify.
 
 ### Render (Static Site)
 - **Build Command**: `npm run build`

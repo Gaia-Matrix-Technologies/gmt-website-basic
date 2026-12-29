@@ -46,6 +46,7 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </p>
             </article>
 
+            {company.registrationNumber && (
             <article class="doc-section">
               <h2>Commercial Registry &amp; Corporate Structure</h2>
               <p>
@@ -55,7 +56,9 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
                 <strong>Legal Form:</strong> Corporation (Aktiengesellschaft / AG)
               </p>
             </article>
+            )}
 
+            {company.vatId && (
             <article class="doc-section">
               <h2>VAT / Business Identification Number (UID)</h2>
               <p>
@@ -63,20 +66,10 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
                 {company.vatId}
               </p>
             </article>
-
-            <article class="doc-section">
-              <h2>Regulatory Authority &amp; Chamber</h2>
-              <p>
-                <strong>Supervisory Authority / Chamber:</strong> Commercial Registry Office of the Canton of Zurich / Zurich Chamber of Commerce [Placeholder]
-              </p>
-            </article>
+            )}
 
             <article class="doc-section">
               <h2>Dispute Resolution</h2>
-              <p>
-                The European Commission provides a platform for online dispute resolution (ODR): 
-                <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer" class="link">https://ec.europa.eu/consumers/odr</a>.
-              </p>
               <p>
                 Our email address is listed above in the Impressum.
               </p>

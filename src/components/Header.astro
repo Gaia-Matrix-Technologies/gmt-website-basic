@@ -40,6 +40,7 @@ const navLinksByLanguage = {
 
 const navLinks = navLinksByLanguage[currentLanguage] ?? navLinksByLanguage[defaultLanguage];
 const languageSwitcherLabel = LANGUAGE_SWITCHER_LABELS[currentLanguage] ?? LANGUAGE_SWITCHER_LABELS[defaultLanguage];
+const menuLabel = { en: 'Menu', de: 'Menü' }[currentLanguage];
 const languageLinks = SUPPORTED_LANGUAGES.map((language) => {
   const languageCode = language as Language;
 
@@ -59,11 +60,13 @@ const languageLinks = SUPPORTED_LANGUAGES.map((language) => {
       {company.brandName}
     </a>
 
-    <ul class="nav-links">
-      {navLinks.map((link) => (
-        <li><a href={link.href}>{link.label}</a></li>
-      ))}
-    </ul>
+    <nav class="nav-links" id="site-menu" aria-label={menuLabel}>
+      <ul>
+        {navLinks.map((link) => (
+          <li><a href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
 
     <nav class="language-switcher" aria-label={languageSwitcherLabel}>
       {languageLinks.map((link, index) => (
@@ -81,5 +84,9 @@ const languageLinks = SUPPORTED_LANGUAGES.map((language) => {
         </>
       ))}
     </nav>
+
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-button>
+      {menuLabel}
+    </button>
   </div>
 </header>

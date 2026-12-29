@@ -1,0 +1,152 @@
+---
+import { DEFAULT_LANGUAGE, getSupportedLanguage } from '../data/languages.mjs';
+
+interface Props {
+  currentLang?: string;
+}
+
+const { currentLang = DEFAULT_LANGUAGE } = Astro.props;
+
+const contentByLanguage = {
+  de: {
+    label: "Cookie-Einstellungen",
+    text: "Dürfen wir Analyse-Dienste einsetzen, um zu verstehen, wie diese Website genutzt wird? Ohne Ihre Zustimmung werden sie nicht geladen.",
+    policy: "Datenschutzerklärung",
+    decline: "Ablehnen",
+    accept: "Zustimmen",
+  },
+  en: {
+    label: "Cookie settings",
+    text: "May we use analytics to understand how this website is used? Nothing is loaded unless you agree.",
+    policy: "Privacy Policy",
+    decline: "Decline",
+    accept: "Accept",
+  },
+} as const;
+
+const language = getSupportedLanguage(currentLang) as keyof typeof contentByLanguage;
+const content = contentByLanguage[language];
+
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? "";
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN ?? "";
+const plausibleScriptSrc = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_SRC ?? "https://plausible.io/js/script.js";
+---
+
+{(gaMeasurementId || plausibleDomain) && (
+  <section class="consent" id="analytics-consent" aria-label={content.label} hidden>
+    <p>
+      {content.text}{' '}<a href={`/${language}/legal`}>{content.policy}</a>
+    </p>
+    <div class="consent-actions">
+      <button class="action secondary" type="button" data-consent="denied">{content.decline}</button>
+      <button class="action secondary" type="button" data-consent="granted">{content.accept}</button>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ gaMeasurementId, plausibleDomain, plausibleScriptSrc }}>
+    (function () {
+      const KEY = "analytics-consent";
+      const banner = document.getElementById("analytics-consent");
+      let choice = null;
+      try { choice = localStorage.getItem(KEY); } catch (e) {}
+
+      function addScript(src, data) {
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = src;
+        Object.assign(script.dataset, data || {});
+        document.head.appendChild(script);
+      }
+
+      function loadAnalytics() {
+        if (gaMeasurementId) {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+          window.gtag("config", gaMeasurementId);
+          addScript("https://www.googletagmanager.com/gtag/js?id=" + gaMeasurementId);
+        }
+        if (plausibleDomain) addScript(plausibleScriptSrc, { domain: plausibleDomain });
+      }
+
+      function clearAnalyticsCookies() {
+        const domain = location.hostname.split(".").slice(-2).join(".");
+        document.cookie.split("; ").forEach(function (cookie) {
+          const name = cookie.split("=")[0];
+          if (!/^_ga(_|$)/.test(name)) return;
+          const expired = name + "=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+          document.cookie = expired;
+          document.cookie = expired + "; domain=." + domain;
+        });
+      }
+
+      if (choice === "granted") {
+        loadAnalytics();
+      } else {
+        clearAnalyticsCookies();
+        if (choice !== "denied") banner.hidden = false;
+      }
+
+      banner.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-consent]");
+        if (!button) return;
+        const next = button.dataset.consent;
+        const previous = choice;
+        choice = next;
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        banner.hidden = true;
+
+        if (next === "granted" && previous !== "granted") loadAnalytics();
+        if (next === "denied" && previous === "granted") {
+          window["ga-disable-" + gaMeasurementId] = true;
+          clearAnalyticsCookies();
+          // Reload so scripts that are already running stop.
+          location.reload();
+        }
+      });
+
+      document.querySelectorAll("[data-open-consent]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          banner.hidden = false;
+          banner.querySelector("button").focus();
+        });
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .consent {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    bottom: 20px;
+    left: 20px;
+    max-width: 440px;
+    padding: 20px;
+    position: fixed;
+    right: 20px;
+    z-index: 20;
+  }
+
+  .consent[hidden] {
+    display: none;
+  }
+
+  .consent p {
+    color: var(--text-soft);
+    font-size: .85rem;
+    line-height: 1.6;
+  }
+
+  .consent p a {
+    color: var(--cyan-hot);
+  }
+
+  .consent-actions {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 16px;
+  }
+</style>

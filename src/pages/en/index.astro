@@ -191,28 +191,28 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
             </div>
 
             <div class="list">
-              <div class="point">
+              <div class="row">
                 <span>01 / Photovoltaics</span>
                 <strong>
                   Printed systems for generating electrical energy
                 </strong>
               </div>
 
-              <div class="point">
+              <div class="row">
                 <span>02 / Lighting Technology</span>
                 <strong>
                   Nanotechnology solutions for a new form of lighting
                 </strong>
               </div>
 
-              <div class="point">
+              <div class="row">
                 <span>03 / Heating</span>
                 <strong>
                   Efficient systems for sustainable heat supply
                 </strong>
               </div>
 
-              <div class="point">
+              <div class="row">
                 <span>04 / Energy Storage</span>
                 <strong>
                   Technologies for storing and using self-generated energy
@@ -653,9 +653,17 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
             <form
               class="form"
               id="investor-form"
-              action="#"
+              name="access-request"
               method="POST"
+              data-netlify="true"
+              data-netlify-honeypot="bot-field"
             >
+              <input type="hidden" name="form-name" value="access-request">
+              <input type="hidden" name="language" value="en">
+              <p class="form-trap" aria-hidden="true">
+                <input name="bot-field" tabindex="-1" autocomplete="off">
+              </p>
+
               <div class="field">
                 <label for="name">
                   Name *
@@ -853,10 +861,18 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
                   Send Request
                 </button>
                 <p class="note">
-                  Your details are used to process your request. Before going
-                  live, add a link to your privacy policy and adapt this notice
-                  to your actual data-processing practices.
+                  Your details are used to process your request. See our
+                  <a href="/en/legal">Privacy Policy</a>.
                 </p>
+                <div role="status">
+                  <p class="form-success" data-form-success hidden>
+                    Thank you. Your request has been sent. We will contact you personally.
+                  </p>
+                  <p class="form-error" data-form-error hidden>
+                    Your request could not be sent. Please email us instead:
+                    <a href={`mailto:${company.contact.email}`}>{company.contact.email}</a>
+                  </p>
+                </div>
               </div>
             </form>
           </div>

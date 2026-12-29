@@ -3,8 +3,8 @@
   "displayName": "Gaia Matrix Technologies AG",
   "shortName": "GMT",
   "legalName": "GMT Gaia Matrix Technologies AG",
-  "registrationNumber": "[HRA / Company ID - Placeholder]",
-  "vatId": "[CHE-xxx.xxx.xxx MWST / Placeholder]",
+  "registrationNumber": "CHE-293.428.556",
+  "vatId": "",
   "contact": {
     "name": "Gerlinde Jacobs",
     "formalName": "Gerlinde Jacobs M.A.",
@@ -21,6 +21,6 @@
   },
   "website": {
     "display": "www.gmt-ag.com",
-    "url": "https://www.gaiamatrixtech.com"
+    "url": "https://www.gmt-ag.com"
   }
 }

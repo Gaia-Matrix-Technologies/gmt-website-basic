@@ -1,39 +1,42 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import company from '../data/company.json';
-import { DEFAULT_LANGUAGE, getSupportedLanguage } from '../data/languages.mjs';
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, getLocalizedPath, getSupportedLanguage } from '../data/languages.mjs';
 
 interface Props {
   title: string;
   description?: string;
   lang?: string;
+  /** Set to false for pages that should stay out of search (404, language redirect). */
+  indexable?: boolean;
 }
 
-const {
-  title = `${company.displayName} | Energie neu gedacht`,
-  description = "Gaia Matrix Technologies AG entwickelt nanotechnologische Energiesysteme für Photovoltaik, Leuchttechnologie, Heizung und Energiespeicherung.",
-  lang = DEFAULT_LANGUAGE,
-} = Astro.props;
-
-const toastMessagesByLanguage = {
-  de: {
-    initial: "Ihre Anfrage wurde vermerkt.",
-    sectionOpened: "Bereich geöffnet.",
-    requestNoted: "Vielen Dank. Ihre Anfrage wurde vermerkt.",
-  },
-  en: {
-    initial: "Your request has been noted.",
-    sectionOpened: "Section opened.",
-    requestNoted: "Thank you. Your request has been noted.",
-  },
+const descriptionsByLanguage = {
+  de: "Gaia Matrix Technologies AG entwickelt nanotechnologische Energiesysteme für Photovoltaik, Leuchttechnologie, Heizung und Energiespeicherung.",
+  en: "Gaia Matrix Technologies AG develops nanotechnology-based energy systems for photovoltaics, lighting, heating and energy storage.",
 } as const;
 
-const currentLanguage = getSupportedLanguage(lang) as keyof typeof toastMessagesByLanguage;
-const toastMessages = toastMessagesByLanguage[currentLanguage] ?? toastMessagesByLanguage[DEFAULT_LANGUAGE as keyof typeof toastMessagesByLanguage];
+const toastMessagesByLanguage = {
+  de: { sectionOpened: "Bereich geöffnet." },
+  en: { sectionOpened: "Section opened." },
+} as const;
 
-const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
-const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
-const plausibleScriptSrc = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_SRC ?? "https://plausible.io/js/script.js";
+const { title, description, lang = DEFAULT_LANGUAGE, indexable = true } = Astro.props;
+
+const currentLanguage = getSupportedLanguage(lang) as keyof typeof descriptionsByLanguage;
+const pageDescription = description ?? descriptionsByLanguage[currentLanguage];
+const toastMessages = toastMessagesByLanguage[currentLanguage];
+
+const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
+const pagePath = Astro.url.pathname.replace(/\/$/, '');
+const canonicalUrl = absoluteUrl(pagePath);
+const alternates = SUPPORTED_LANGUAGES.map((language) => ({
+  language,
+  href: absoluteUrl(getLocalizedPath(language, pagePath)),
+}));
 ---
 
 <!DOCTYPE html>
@@ -43,37 +46,33 @@ const plausibleScriptSrc = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_SRC ?? "https
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <meta name="generator" content={Astro.generator} />
-  <meta name="description" content={description}>
+  <meta name="description" content={pageDescription}>
   <meta name="theme-color" content="#04080e">
 
   <!-- Open Graph / Social Media -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:description" content={pageDescription} />
+  <meta property="og:site_name" content={company.displayName} />
+  <meta property="og:image" content={absoluteUrl('/og-image.png')} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  {indexable ? (
+    <>
+      <meta property="og:url" content={canonicalUrl} />
+      <link rel="canonical" href={canonicalUrl} />
+      {alternates.map(({ language, href }) => (
+        <link rel="alternate" hreflang={language} href={href} />
+      ))}
+      <link rel="alternate" hreflang="x-default" href={absoluteUrl(getLocalizedPath(DEFAULT_LANGUAGE, pagePath))} />
+    </>
+  ) : (
+    <meta name="robots" content="noindex" />
+  )}
 
   <title>{title}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  {gaMeasurementId && (
-    <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
-      <script define:vars={{ gaMeasurementId }}>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){window.dataLayer.push(arguments);}
-        gtag("js", new Date());
-        gtag("config", gaMeasurementId);
-      </script>
-    </>
-  )}
-
-  {plausibleDomain && (
-    <script defer data-domain={plausibleDomain} src={plausibleScriptSrc}></script>
-  )}
 </head>
 <body>
   <slot />
@@ -83,14 +82,13 @@ const plausibleScriptSrc = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_SRC ?? "https
     id="toast"
     role="status"
     data-section-message={toastMessages.sectionOpened}
-    data-submit-message={toastMessages.requestNoted}
-  >
-    {toastMessages.initial}
-  </div>
+  ></div>
+
+  <AnalyticsConsent currentLang={currentLanguage} />
 
   <script>
     const toast = document.getElementById("toast");
-    const investorForm = document.getElementById("investor-form");
+    const investorForm = document.querySelector<HTMLFormElement>("#investor-form");
     const links = document.querySelectorAll('a[href^="#"]');
     let toastTimeout: number | undefined;
 
@@ -116,16 +114,60 @@ const plausibleScriptSrc = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_SRC ?? "https
       });
     });
 
-    if (investorForm) {
-      investorForm.addEventListener("submit", (event) => {
-        event.preventDefault();
+    // Netlify Forms: POST to any static path on the same site. Only report success
+    // when Netlify itself answered, because other static hosts can accept or ignore
+    // the POST without storing it.
+    investorForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-        showToast(
-          toast?.dataset.submitMessage ?? "Thank you. Your request has been noted.",
-          3500
-        );
-      });
+      const button = investorForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const success = investorForm.querySelector<HTMLElement>("[data-form-success]");
+      const failure = investorForm.querySelector<HTMLElement>("[data-form-error]");
+      if (success) success.hidden = true;
+      if (failure) failure.hidden = true;
+      if (button) button.disabled = true;
+
+      let sent = false;
+      try {
+        const body = new URLSearchParams();
+        new FormData(investorForm).forEach((value, key) => body.append(key, String(value)));
+
+        const response = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString(),
+        });
+        sent = response.ok && response.headers.has("x-nf-request-id");
+      } catch {
+        sent = false;
+      }
+
+      if (sent) investorForm.reset();
+      const message = sent ? success : failure;
+      if (message) message.hidden = false;
+      if (button) button.disabled = false;
+    });
+
+    const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+    const menu = document.getElementById("site-menu");
+
+    function setMenu(open: boolean) {
+      menuButton?.setAttribute("aria-expanded", String(open));
+      menu?.classList.toggle("open", open);
     }
+
+    menuButton?.addEventListener("click", () => {
+      setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+    });
+    menu?.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest("a")) setMenu(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
+        setMenu(false);
+        menuButton.focus();
+      }
+    });
   </script>
 </body>
 </html>

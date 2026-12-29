@@ -4,7 +4,7 @@ import company from '../data/company.json';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../data/languages.mjs';
 ---
 
-<Layout title={company.displayName} lang={DEFAULT_LANGUAGE}>
+<Layout title={company.displayName} lang={DEFAULT_LANGUAGE} indexable={false}>
   <script define:vars={{ defaultLanguage: DEFAULT_LANGUAGE, supportedLanguages: SUPPORTED_LANGUAGES }}>
     (function () {
       try {

@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Backdrop from '../components/Backdrop.astro';
+import company from '../data/company.json';
+---
+
+<Layout title={`404 | ${company.displayName}`} lang="en" indexable={false}>
+  <Backdrop />
+
+  <main class="page not-found">
+    <div class="content">
+      <p class="meta">404</p>
+      <h1>Page not found.</h1>
+      <p class="hero-lede">
+        This page does not exist or has moved.<br />
+        <span lang="de">Diese Seite existiert nicht oder wurde verschoben.</span>
+      </p>
+      <div class="actions">
+        <a class="action primary" href="/en">Home</a>
+        <a class="action secondary" href="/de" lang="de">Startseite</a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .not-found {
+    align-items: center;
+    display: flex;
+    min-height: 100svh;
+  }
+
+  h1 {
+    margin-top: 20px;
+  }
+</style>
