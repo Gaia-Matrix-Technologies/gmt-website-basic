@@ -2,27 +2,28 @@
 // No dependencies and no storage: enquiries exist only in the email that is sent.
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { buildEmail } from './email.mjs';
 
 const MAX_BODY_BYTES = 20_000;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_CLIENT = 5;
 const MAX_TOTAL = 50;
 
-// name: [label, required, maximum length]
+// name: [required, maximum length]
 const FIELDS = {
-  name: ['Name', true, 200],
-  company: ['Company', true, 200],
-  email: ['Email', true, 254],
-  organisation_type: ['Organisation type', true, 60],
-  interest: ['Area of interest', true, 60],
-  message: ['Message', false, 5000],
-  language: ['Website language', false, 5],
+  name: [true, 200],
+  company: [true, 200],
+  email: [true, 254],
+  organisation_type: [true, 60],
+  interest: [true, 60],
+  message: [false, 5000],
+  language: [false, 5],
 };
 
 export function parseSubmission(body) {
   const params = new URLSearchParams(body);
   const values = {};
-  for (const [field, [, required, maxLength]] of Object.entries(FIELDS)) {
+  for (const [field, [required, maxLength]] of Object.entries(FIELDS)) {
     const value = (params.get(field) ?? '').trim();
     if ((required && !value) || value.length > maxLength) return { error: field };
     values[field] = value;
@@ -30,19 +31,6 @@ export function parseSubmission(body) {
   if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(values.email)) return { error: 'email' };
   if (params.get('nda_interest') !== 'yes') return { error: 'nda_interest' };
   return { values, isSpam: Boolean(params.get('bot-field')) };
-}
-
-export function buildEmail(values, { from, to }) {
-  const oneLine = (text) => text.replace(/\s+/g, ' ');
-  return {
-    sender: { name: 'GMT Website', email: from },
-    to: [{ email: to }],
-    replyTo: { email: values.email, name: oneLine(values.name) },
-    subject: `Website enquiry: ${oneLine(values.name)}, ${oneLine(values.company)}`,
-    textContent: Object.entries(FIELDS)
-      .map(([field, [label]]) => `${label}: ${values[field] || '-'}`)
-      .join('\n'),
-  };
 }
 
 // Keeps full visitor addresses out of the logs: ada@example.com -> a***@example.com

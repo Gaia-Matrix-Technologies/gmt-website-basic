@@ -28,7 +28,8 @@ src/
 public/                    icons, logo, social preview image, robots.txt,
                            Google Search Console file (google*.html; do not delete)
 form-service/
-  server.mjs               validates the form and emails it through Brevo
+  server.mjs               validates the form and sends it through Brevo
+  email.mjs                German email to the client (HTML and plain text)
   server.test.mjs          tests
 render.yaml                hosting configuration for both services
 ```
@@ -65,7 +66,8 @@ render.yaml                hosting configuration for both services
 - Never log or store enquiry contents. Logs may hold only a masked sender address, Brevo's message ID and its reason for a rejection. Never commit API keys.
 
 **Request form**
-- Field names in `RequestForm.astro` must match `FIELDS` in `form-service/server.mjs`.
+- Field names in `RequestForm.astro` must match `FIELDS` in `form-service/server.mjs`. New select options also need a German label in `form-service/email.mjs`.
+- Escape all visitor text in the HTML email with `escapeHtml()`.
 - Show success only when the service returns `ok: true`.
 - The browser must call `/api/form` on the website's own domain, which Render rewrites to the service. Ad blockers block `onrender.com`, so never call it directly.
 - The free service sleeps when idle, so the form waits for `/health` before sending. Keep that.
