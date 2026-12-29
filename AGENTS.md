@@ -1,67 +1,74 @@
-# Repository Guidance
+# Agent guide
 
-## Project Basics
+Astro 5 static site in English and German, plus a small Node service that emails the
+request form. `README.md` covers local setup, publishing and hosting settings.
 
-- This is an Astro 5 static site.
-- Run `npm run build` after changes. It validates all localized routes and produces `dist/`.
-- Keep changes focused. Do not introduce dependencies or abstractions for small content changes.
+## File map
 
-## Localization
+```text
+src/
+  pages/
+    index.astro            / redirects to the browser's language, else English
+    en/, de/               index (homepage), impressum, legal (privacy policy)
+    404.astro              bilingual
+    sitemap.xml.ts         PAGES lists every localized page
+  layouts/Layout.astro     document shell, metadata, fonts
+  components/
+    Header.astro           navigation, language switcher, mobile menu
+    Footer.astro           footer links, "Cookie settings" button
+    RequestForm.astro      form markup, text in both languages, sending logic
+    ContactCard.astro      contact person
+    AnalyticsConsent.astro consent banner; the only place that loads analytics
+    Backdrop.astro         decorative background
+  data/
+    company.json           company facts
+    languages.mjs          locales and path helpers
+  styles/global.css        design tokens and shared styles
+public/                    favicon, social preview image, robots.txt
+form-service/
+  server.mjs               validates the form and emails it through Brevo
+  server.test.mjs          tests
+render.yaml                hosting configuration for both services
+```
 
-- Supported locales are `en` and `de`; English is the fallback. Maintain them in `src/data/languages.mjs`.
-- Keep parallel English and German pages aligned when changing shared structure or navigation.
-- Use `getLocalizedPath(language, Astro.url.pathname)` for language-switcher links so the switcher keeps the visitor on the equivalent page.
-- Use `getSupportedLanguage()` before indexing language-specific data.
-- Do not hard-code locale-path conversion logic in components or duplicate language-normalization logic.
-- Do not claim language preference persistence unless the UI writes it and the root route reads it.
+## Checks
 
-## Shared Data
+- After any change: `npm run build`.
+- After changing `form-service/`: `cd form-service && npm test`.
+- There is no CI, so run these yourself.
 
-- Keep reusable company facts in `src/data/company.json`, including contact data, address, registration number, and VAT ID.
-- Reference shared company values in pages and components instead of duplicating them.
-- `registrationNumber` is the UID from the federal UID register (uid.admin.ch, checked 2026-12-29). `vatId` is empty because the register showed no VAT registration; fill it only if the company registers for VAT. The Impressum hides each section while its value is empty. Never put placeholder text in them.
-- `website.url` is the canonical production origin used by Astro's `site`.
-- Update localized display names through the language data or the localized values in `company.json`; do not add page-specific copies of shared facts.
+## Rules
 
-## Components and Content
+**Languages**
+- Change `en` and `de` together. Put a new page in both folders and in `PAGES` in `sitemap.xml.ts`.
+- Use `getLocalizedPath()` and `getSupportedLanguage()`; do not write your own locale logic.
 
-- `Layout.astro` owns the document shell, metadata (canonical, hreflang, Open Graph), fonts, toast UI, mobile menu, and form submission.
-- `AnalyticsConsent.astro` owns analytics. Never load Google Analytics or Plausible anywhere else: nothing may load before the visitor accepts.
-- Fonts are self-hosted through `@fontsource-variable/*`. Do not add Google Fonts links; the privacy policy says they are not used.
-- When adding a page, create it in both `en` and `de` and add it to `PAGES` in `src/pages/sitemap.xml.ts`.
-- `Header.astro` owns localized navigation and language switching. `Footer.astro` owns localized footer content.
-- Keep user-facing content localized in the appropriate `en` and `de` subpath pages or component language maps.
-- Preserve the existing custom CSS visual language and responsive behavior for UI changes.
+**Company data**
+- Read company facts from `company.json`; never copy them into pages.
+- Empty `registrationNumber`, `vatId`, `contact.photo` and `contact.linkedin` hide their part of the page. Leave unknown values empty, never a placeholder.
+- `registrationNumber` comes from the federal register (uid.admin.ch, 2026-12-29). It listed no VAT registration, so `vatId` is empty.
+- `website.url` sets canonical URLs and the sitemap.
 
-## Request Form (Netlify Forms)
+**Content**
+- The client wants no patents, certificates or partners made public. Do not add claims about them, or about performance or returns, without the client's approval.
 
-- The form `access-request` exists in `src/pages/en/index.astro` and `src/pages/de/index.astro`. Keep field names and option values identical in both; the hidden `language` field tells them apart.
-- Netlify detects the form from the built HTML (`data-netlify="true"`). This works only when Netlify hosts the site and form detection is enabled there.
-- On any other host, including Render and `npm run dev`, submitting shows an error with the contact email address. That is intentional: `Layout.astro` reports success only if the response carries Netlify's `x-nf-request-id` header. Do not remove that check.
-- If the form provider changes, update the "Contact and NDA Request Forms" section of both privacy policies.
+**Privacy**
+- Load analytics only through `AnalyticsConsent.astro`, after consent. Keep fonts self-hosted.
+- When a provider changes (Render, Brevo, Google Analytics), update both privacy policies.
+- Never log or store enquiry contents. Never commit API keys.
 
-## Git and Deployment
+**Request form**
+- Field names in `RequestForm.astro` must match `FIELDS` in `form-service/server.mjs`.
+- Show success only when the service returns `ok: true`.
+- The free service sleeps when idle, so the form waits for `/health` before sending. Keep that.
+- Send email through Brevo's HTTP API: Render's free plan blocks SMTP.
 
-Checked on 2026-12-29.
+**Code**
+- Keep changes small, reuse the existing CSS, and avoid new dependencies.
 
-- Remote: `github.com/Gaia-Matrix-Technologies/gmt-website-basic` (private). Default branch: `main`.
-- Past flow: commit on `main`, then fast-forward `production` from `main` and push both. Both branches pointed to `5399ed8` when checked.
-- There is no CI in the repository: no GitHub Actions, no tests, no git hooks. Run `npm run build` before pushing.
-- Live host: Render (static site) behind Cloudflare, confirmed from the `rndr-id` response header on `www.gmt-ag.com`.
-- Pushing to `production` deploys live: Render service `gmt-website` builds that branch with Auto-Deploy "On Commit" (checked in Render's settings). Pushing to `main` alone does not deploy. Pull request previews are off.
-- Do not push or merge to `production` without the owner's approval.
-- `PUBLIC_GA_MEASUREMENT_ID` is set on the host, not in the repository. `PUBLIC_*` values are read at build time, so changing one needs a new deploy.
-- `netlify.toml` holds only the build command and publish directory. Do not add a catch-all redirect to `index.html`: it would hide the 404 page and return 200 for missing URLs.
+## Deployment
 
-### Moving to Netlify
-
-1. Import the repository in Netlify and choose the production branch.
-2. Set `PUBLIC_GA_MEASUREMENT_ID`.
-3. Enable form detection under Forms, then redeploy.
-4. Add an email notification for `access-request`, then send a test on the `*.netlify.app` address in both languages.
-5. Point the `gmt-ag.com` DNS to Netlify, and turn off the Render site only after the domain works.
-
-## Documentation
-
-- Keep `README.md` consistent with the actual routing and language behavior.
-- Do not document features that are no longer wired into the UI, such as a manual language preference setter.
+- Render deploys `gmt-website` on every push to `production`. `main` does not deploy.
+- Work on `main`, then fast-forward `production`. Push to `production` only with the owner's approval.
+- `PUBLIC_*` variables are set in Render and read at build time, so changing one needs a redeploy.
+- Do not add a catch-all redirect to `index.html`; it would hide the 404 page.

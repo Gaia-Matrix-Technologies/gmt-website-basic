@@ -1,0 +1,212 @@
+---
+import company from '../data/company.json';
+import { DEFAULT_LANGUAGE, getSupportedLanguage } from '../data/languages.mjs';
+
+interface Props {
+  currentLang?: string;
+}
+
+// Field names must match FIELDS in form-service/server.mjs.
+const contentByLanguage = {
+  en: {
+    name: 'Name',
+    company: 'Company / Organisation',
+    email: 'Email',
+    type: 'Organisation Type',
+    interest: 'Area of Interest',
+    message: 'Message',
+    messagePlaceholder: 'Briefly describe your interest or planned collaboration.',
+    select: 'Please select',
+    types: {
+      'private-investor': 'Private Investor',
+      'institutional-investor': 'Institutional Investor',
+      'family-office': 'Family Office',
+      corporate: 'Company / Industry',
+      'technology-partner': 'Technology Partner',
+      other: 'Other',
+    },
+    interests: {
+      investment: 'Investment',
+      photovoltaics: 'Photovoltaics',
+      lighting: 'Lighting Technology',
+      heating: 'Heating',
+      'energy-storage': 'Energy Storage',
+      'industrial-partnership': 'Industrial Partnership',
+      commercialisation: 'Commercialisation',
+    },
+    consent: 'I would like to receive information about the available technical documentation and evidence, and understand that confidential information may only be provided after an NDA has been concluded.',
+    submit: 'Send Request',
+    note: 'Your details are used to process your request. See our',
+    policy: 'Privacy Policy',
+    sending: 'Sending… This can take up to a minute.',
+    success: 'Thank you. Your request has been sent. We will contact you personally.',
+    error: 'Your request could not be sent. Please email us instead:',
+  },
+  de: {
+    name: 'Name',
+    company: 'Unternehmen / Organisation',
+    email: 'E-Mail',
+    type: 'Organisationstyp',
+    interest: 'Interessensbereich',
+    message: 'Nachricht',
+    messagePlaceholder: 'Beschreiben Sie kurz Ihr Interesse oder Ihre geplante Zusammenarbeit.',
+    select: 'Bitte auswählen',
+    types: {
+      'private-investor': 'Privatinvestor',
+      'institutional-investor': 'Institutioneller Investor',
+      'family-office': 'Family Office',
+      corporate: 'Unternehmen / Industrie',
+      'technology-partner': 'Technologiepartner',
+      other: 'Sonstige',
+    },
+    interests: {
+      investment: 'Investment',
+      photovoltaics: 'Photovoltaik',
+      lighting: 'Leuchttechnologie',
+      heating: 'Heizung',
+      'energy-storage': 'Energiespeicherung',
+      'industrial-partnership': 'Industriepartnerschaft',
+      commercialisation: 'Kommerzialisierung',
+    },
+    consent: 'Ich möchte Informationen zu den verfügbaren technischen Unterlagen und Nachweisen erhalten und verstehe, dass vertrauliche Informationen gegebenenfalls erst nach Abschluss einer NDA bereitgestellt werden.',
+    submit: 'Anfrage senden',
+    note: 'Ihre Angaben werden zur Bearbeitung Ihrer Anfrage verwendet. Siehe',
+    policy: 'Datenschutzerklärung',
+    sending: 'Wird gesendet… Das kann bis zu einer Minute dauern.',
+    success: 'Vielen Dank. Ihre Anfrage wurde gesendet. Wir melden uns persönlich bei Ihnen.',
+    error: 'Ihre Anfrage konnte nicht gesendet werden. Bitte schreiben Sie uns stattdessen eine E-Mail:',
+  },
+} as const;
+
+const language = getSupportedLanguage(Astro.props.currentLang ?? DEFAULT_LANGUAGE) as keyof typeof contentByLanguage;
+const content = contentByLanguage[language];
+---
+
+<form class="form" id="request-form" method="POST" data-endpoint={import.meta.env.PUBLIC_FORM_ENDPOINT}>
+  <input type="hidden" name="language" value={language} />
+  <p class="form-trap" aria-hidden="true">
+    <input name="bot-field" tabindex="-1" autocomplete="off" />
+  </p>
+
+  <div class="field">
+    <label for="name">{content.name} *</label>
+    <input id="name" name="name" type="text" autocomplete="name" maxlength="200" required />
+  </div>
+
+  <div class="field">
+    <label for="company">{content.company} *</label>
+    <input id="company" name="company" type="text" autocomplete="organization" maxlength="200" required />
+  </div>
+
+  <div class="field">
+    <label for="email">{content.email} *</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+  </div>
+
+  <div class="field">
+    <label for="type">{content.type} *</label>
+    <select id="type" name="organisation_type" required>
+      <option value="" selected disabled>{content.select}</option>
+      {Object.entries(content.types).map(([value, label]) => <option value={value}>{label}</option>)}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="interest">{content.interest} *</label>
+    <select id="interest" name="interest" required>
+      <option value="" selected disabled>{content.select}</option>
+      {Object.entries(content.interests).map(([value, label]) => <option value={value}>{label}</option>)}
+    </select>
+  </div>
+
+  <div class="field full">
+    <label for="message">{content.message}</label>
+    <textarea id="message" name="message" maxlength="5000" placeholder={content.messagePlaceholder}></textarea>
+  </div>
+
+  <div class="check">
+    <input id="nda-consent" name="nda_interest" type="checkbox" value="yes" required />
+    <label for="nda-consent">{content.consent}</label>
+  </div>
+
+  <div class="submit">
+    <button class="action primary" type="submit">{content.submit}</button>
+    <p class="note">{content.note}{' '}<a href={`/${language}/legal`}>{content.policy}</a>.</p>
+    <div role="status">
+      <p class="form-success" data-form-sending hidden>{content.sending}</p>
+      <p class="form-success" data-form-success hidden>{content.success}</p>
+      <p class="form-error" data-form-error hidden>
+        {content.error}{' '}<a href={`mailto:${company.contact.email}`}>{company.contact.email}</a>
+      </p>
+    </div>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#request-form");
+
+  if (form) {
+    const endpoint = form.dataset.endpoint?.replace(/\/$/, "");
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const messages = {
+      sending: form.querySelector<HTMLElement>("[data-form-sending]"),
+      success: form.querySelector<HTMLElement>("[data-form-success]"),
+      error: form.querySelector<HTMLElement>("[data-form-error]"),
+    };
+    const showMessage = (name: keyof typeof messages) => {
+      for (const [key, element] of Object.entries(messages)) {
+        if (element) element.hidden = key !== name;
+      }
+    };
+
+    // The free form service sleeps when idle and takes about a minute to start,
+    // so wake it when someone starts the form and wait for it before sending.
+    let waking: Promise<boolean> | undefined;
+    const wakeService = () => {
+      waking ??= (async () => {
+        const deadline = Date.now() + 90_000;
+        while (endpoint && Date.now() < deadline) {
+          try {
+            const response = await fetch(`${endpoint}/health`, { signal: AbortSignal.timeout(20_000) });
+            if (response.ok && (await response.json()).ok === true) return true;
+          } catch {
+            // Still starting.
+          }
+          await new Promise((resolve) => setTimeout(resolve, 3_000));
+        }
+        return false;
+      })();
+      return waking;
+    };
+    form.addEventListener("focusin", wakeService, { once: true });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (button) button.disabled = true;
+      showMessage("sending");
+
+      let sent = false;
+      try {
+        const body = new URLSearchParams();
+        new FormData(form).forEach((value, key) => body.append(key, String(value)));
+
+        // Check again: the service may have gone back to sleep.
+        waking = undefined;
+        if (await wakeService()) {
+          const response = await fetch(`${endpoint}/submit`, {
+            method: "POST",
+            body,
+            signal: AbortSignal.timeout(30_000),
+          });
+          sent = response.ok && (await response.json()).ok === true;
+        }
+      } catch {
+        sent = false;
+      }
+
+      if (sent) form.reset();
+      showMessage(sent ? "success" : "error");
+      if (button) button.disabled = false;
+    });
+  }
+</script>

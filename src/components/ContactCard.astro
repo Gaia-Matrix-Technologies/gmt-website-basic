@@ -1,0 +1,70 @@
+---
+import company from '../data/company.json';
+import { DEFAULT_LANGUAGE, LOCALIZED_COUNTRY_NAMES, getSupportedLanguage } from '../data/languages.mjs';
+
+interface Props {
+  currentLang?: string;
+}
+
+type Language = keyof typeof LOCALIZED_COUNTRY_NAMES;
+
+const language = getSupportedLanguage(Astro.props.currentLang ?? DEFAULT_LANGUAGE) as Language;
+const role = { en: 'CEO and Co-Founder', de: 'CEO und Co-Gründerin' }[language];
+const { name, email, photo, linkedin } = company.contact;
+---
+
+<article class="contact">
+  {photo && <img src={photo} alt={name} width="160" height="160" loading="lazy" />}
+
+  <span class="contact-role">{role}</span>
+
+  <h3>{name}</h3>
+
+  <p class="address">
+    {company.legalName}<br />
+    {company.address.street}<br />
+    {company.address.postalCode} {company.address.city}<br />
+    {LOCALIZED_COUNTRY_NAMES[language]}
+  </p>
+
+  <ul>
+    <li><a href={`mailto:${email}`}>{email}</a></li>
+    {linkedin && (
+      <li><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    )}
+  </ul>
+</article>
+
+<style>
+  img {
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    display: block;
+    height: 160px;
+    margin-bottom: 24px;
+    object-fit: cover;
+    width: 160px;
+  }
+
+  .contact h3 {
+    margin-top: 16px;
+  }
+
+  ul {
+    list-style: none;
+    margin-top: 14px;
+  }
+
+  li a {
+    color: var(--cyan-hot);
+    display: inline-block;
+    font-size: .92rem;
+    overflow-wrap: anywhere;
+    padding: 4px 0;
+    text-underline-offset: 3px;
+  }
+
+  li a:hover {
+    color: var(--green-hot);
+  }
+</style>

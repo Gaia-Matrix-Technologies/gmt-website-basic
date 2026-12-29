@@ -19,16 +19,10 @@ const descriptionsByLanguage = {
   en: "Gaia Matrix Technologies AG develops nanotechnology-based energy systems for photovoltaics, lighting, heating and energy storage.",
 } as const;
 
-const toastMessagesByLanguage = {
-  de: { sectionOpened: "Bereich geöffnet." },
-  en: { sectionOpened: "Section opened." },
-} as const;
-
 const { title, description, lang = DEFAULT_LANGUAGE, indexable = true } = Astro.props;
 
 const currentLanguage = getSupportedLanguage(lang) as keyof typeof descriptionsByLanguage;
 const pageDescription = description ?? descriptionsByLanguage[currentLanguage];
-const toastMessages = toastMessagesByLanguage[currentLanguage];
 
 const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
 const pagePath = Astro.url.pathname.replace(/\/$/, '');
@@ -77,97 +71,6 @@ const alternates = SUPPORTED_LANGUAGES.map((language) => ({
 <body>
   <slot />
 
-  <div
-    class="toast"
-    id="toast"
-    role="status"
-    data-section-message={toastMessages.sectionOpened}
-  ></div>
-
   <AnalyticsConsent currentLang={currentLanguage} />
-
-  <script>
-    const toast = document.getElementById("toast");
-    const investorForm = document.querySelector<HTMLFormElement>("#investor-form");
-    const links = document.querySelectorAll('a[href^="#"]');
-    let toastTimeout: number | undefined;
-
-    function showToast(message: string, duration = 3000) {
-      if (!toast) return;
-      window.clearTimeout(toastTimeout);
-
-      toast.textContent = message;
-      toast.classList.add("visible");
-
-      toastTimeout = window.setTimeout(() => {
-        toast.classList.remove("visible");
-      }, duration);
-    }
-
-    links.forEach((link) => {
-      link.addEventListener("click", () => {
-        const target = link.getAttribute("href");
-
-        if (target === "#nda" || target === "#contact") {
-          showToast(toast?.dataset.sectionMessage ?? "Section opened.");
-        }
-      });
-    });
-
-    // Netlify Forms: POST to any static path on the same site. Only report success
-    // when Netlify itself answered, because other static hosts can accept or ignore
-    // the POST without storing it.
-    investorForm?.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const button = investorForm.querySelector<HTMLButtonElement>('button[type="submit"]');
-      const success = investorForm.querySelector<HTMLElement>("[data-form-success]");
-      const failure = investorForm.querySelector<HTMLElement>("[data-form-error]");
-      if (success) success.hidden = true;
-      if (failure) failure.hidden = true;
-      if (button) button.disabled = true;
-
-      let sent = false;
-      try {
-        const body = new URLSearchParams();
-        new FormData(investorForm).forEach((value, key) => body.append(key, String(value)));
-
-        const response = await fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString(),
-        });
-        sent = response.ok && response.headers.has("x-nf-request-id");
-      } catch {
-        sent = false;
-      }
-
-      if (sent) investorForm.reset();
-      const message = sent ? success : failure;
-      if (message) message.hidden = false;
-      if (button) button.disabled = false;
-    });
-
-    const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
-    const menu = document.getElementById("site-menu");
-
-    function setMenu(open: boolean) {
-      menuButton?.setAttribute("aria-expanded", String(open));
-      menu?.classList.toggle("open", open);
-    }
-
-    menuButton?.addEventListener("click", () => {
-      setMenu(menuButton.getAttribute("aria-expanded") !== "true");
-    });
-    menu?.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("a")) setMenu(false);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
-        setMenu(false);
-        menuButton.focus();
-      }
-    });
-  </script>
 </body>
 </html>

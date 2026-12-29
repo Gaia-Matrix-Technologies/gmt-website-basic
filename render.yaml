@@ -4,3 +4,24 @@ services:
     runtime: static
     buildCommand: npm run build
     staticPublishPath: ./dist
+
+  # Emails the website's request form. See "Request Form" in AGENTS.md.
+  - type: web
+    name: gmt-form-service
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: production
+    rootDir: form-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://www.gmt-ag.com,https://gmt-ag.com,https://gmt-website-h67t.onrender.com
+      - key: BREVO_API_KEY
+        sync: false
+      - key: CONTACT_FROM
+        sync: false
+      - key: CONTACT_TO
+        sync: false

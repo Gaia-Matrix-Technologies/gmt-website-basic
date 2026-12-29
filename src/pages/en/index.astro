@@ -3,8 +3,9 @@ import Layout from '../../layouts/Layout.astro';
 import Backdrop from '../../components/Backdrop.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import ContactCard from '../../components/ContactCard.astro';
+import RequestForm from '../../components/RequestForm.astro';
 import company from '../../data/company.json';
-import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
 ---
 
 <Layout title={`${company.displayName} | Energy rethought`} lang="en">
@@ -24,14 +25,13 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </p>
 
               <h1>
-                Shaping the future of energy sovereignty requires a clear vision.
+                Printed nanotechnology for power, light, heat and storage.
               </h1>
 
               <p class="hero-lede">
-                Against the backdrop of geopolitical developments and growing
-                environmental challenges, we need an environmentally responsible,
-                sustainable, resilient and low-carbon energy supply based on
-                renewable energy more than ever.
+                We develop decentralised energy systems for buildings and
+                infrastructure. They are designed to work without critical or rare
+                earth elements and to reduce dependence on fossil fuels.
               </p>
 
               <div class="actions">
@@ -109,8 +109,7 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
             <p>
               Based on the latest nanotechnology research and processes,
               Gaia Matrix Technologies develops systems that rethink energy
-              generation and supply. Further technical documentation and
-              evidence can be made available to interested parties under an NDA.
+              generation and supply.
             </p>
           </div>
 
@@ -140,9 +139,8 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </h3>
 
               <p>
-                Patented and certified systems combine modern nanotechnology
-                with a clear, scalable approach to energy generation. Technical
-                details can be explored on request in a protected setting.
+                Our systems combine modern nanotechnology with a clear, scalable
+                approach to energy generation.
               </p>
             </article>
 
@@ -181,12 +179,6 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
                 The nanotechnology used by Gaia Matrix Technologies opens up
                 new possibilities across different areas of energy generation
                 and energy supply.
-              </p>
-
-              <p>
-                Detailed technical specifications, test documentation and
-                further evidence are made available to qualified interested
-                parties under an NDA.
               </p>
             </div>
 
@@ -229,7 +221,7 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               <div class="row">
                 <span>Product Approach</span>
                 <strong>
-                  Durable, pollutant-free and fully recyclable
+                  Durable, pollutant-free and designed for full recyclability
                 </strong>
               </div>
             </div>
@@ -344,12 +336,6 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
                 A resilient energy infrastructure can help ensure that energy
                 can no longer be used as a strategic tool of pressure in times
                 of crisis.
-              </p>
-
-              <p>
-                Technical evidence and further documentation on the systems'
-                performance can be reviewed after appropriate qualification
-                and under an NDA.
               </p>
             </div>
 
@@ -469,7 +455,7 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </h3>
 
               <p>
-                Our systems are fully recyclable and designed for a more
+                Our systems are designed for full recyclability and a more
                 sustainable product life cycle.
               </p>
             </article>
@@ -484,8 +470,8 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </h3>
 
               <p>
-                The products are affordable and designed to recoup the
-                investment within a few years.
+                Our products are designed to be affordable and economical over
+                their service life.
               </p>
             </article>
           </div>
@@ -536,8 +522,9 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </h2>
 
               <p>
-                Our nanotechnology is revolutionising energy generation. The
-                dream of independence from fossil fuels is becoming reality.
+                Our nanotechnology takes a new approach to energy generation. The
+                goal is to make buildings and infrastructure less dependent on
+                fossil fuels.
               </p>
 
               <p>
@@ -546,14 +533,9 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </p>
 
               <p>
-                Future-focused investments in energy independence, environmental
-                protection and security are a sound and worthwhile step for
-                responsible investors.
-              </p>
-
-              <p class="text-mono-small">
-                Further technical documentation and evidence are available to
-                qualified interested parties after an NDA has been concluded.
+                We welcome conversations with investors who want to support energy
+                independence, environmental protection and security for the long
+                term.
               </p>
             </div>
 
@@ -650,231 +632,7 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
               </p>
             </div>
 
-            <form
-              class="form"
-              id="investor-form"
-              name="access-request"
-              method="POST"
-              data-netlify="true"
-              data-netlify-honeypot="bot-field"
-            >
-              <input type="hidden" name="form-name" value="access-request">
-              <input type="hidden" name="language" value="en">
-              <p class="form-trap" aria-hidden="true">
-                <input name="bot-field" tabindex="-1" autocomplete="off">
-              </p>
-
-              <div class="field">
-                <label for="name">
-                  Name *
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  autocomplete="name"
-                  required
-                >
-              </div>
-
-              <div class="field">
-                <label for="company">
-                  Company / Organisation *
-                </label>
-                <input
-                  id="company"
-                  name="company"
-                  type="text"
-                  autocomplete="organization"
-                  required
-                >
-              </div>
-
-              <div class="field">
-                <label for="email">
-                  Email *
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  required
-                >
-              </div>
-
-              <div class="field">
-                <label for="country">
-                  Country
-                </label>
-                <input
-                  id="country"
-                  name="country"
-                  type="text"
-                  autocomplete="country-name"
-                >
-              </div>
-
-              <div class="field">
-                <label for="type">
-                  Organisation Type *
-                </label>
-                <select
-                  id="type"
-                  name="organisation_type"
-                  required
-                >
-                  <option value="" selected disabled>
-                    Please select
-                  </option>
-                  <option value="private-investor">
-                    Private Investor
-                  </option>
-                  <option value="institutional-investor">
-                    Institutional Investor
-                  </option>
-                  <option value="family-office">
-                    Family Office
-                  </option>
-                  <option value="corporate">
-                    Company / Industry
-                  </option>
-                  <option value="technology-partner">
-                    Technology Partner
-                  </option>
-                  <option value="other">
-                    Other
-                  </option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="interest">
-                  Area of Interest *
-                </label>
-                <select
-                  id="interest"
-                  name="interest"
-                  required
-                >
-                  <option value="" selected disabled>
-                    Please select
-                  </option>
-                  <option value="investment">
-                    Investment
-                  </option>
-                  <option value="photovoltaics">
-                    Photovoltaics
-                  </option>
-                  <option value="lighting">
-                    Lighting Technology
-                  </option>
-                  <option value="heating">
-                    Heating
-                  </option>
-                  <option value="energy-storage">
-                    Energy Storage
-                  </option>
-                  <option value="industrial-partnership">
-                    Industrial Partnership
-                  </option>
-                  <option value="commercialisation">
-                    Commercialisation
-                  </option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="investment">
-                  Investment / Partnership Interest
-                </label>
-                <select
-                  id="investment"
-                  name="investment_interest"
-                >
-                  <option value="" selected>
-                    Please select
-                  </option>
-                  <option value="exploring">
-                    Initial Exploration
-                  </option>
-                  <option value="serious-interest">
-                    Serious Interest
-                  </option>
-                  <option value="strategic-partnership">
-                    Strategic Partnership
-                  </option>
-                  <option value="investment">
-                    Investment Discussion
-                  </option>
-                  <option value="commercial-partnership">
-                    Commercial Collaboration
-                  </option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="website">
-                  Website
-                </label>
-                <input
-                  id="website"
-                  name="website"
-                  type="url"
-                  autocomplete="url"
-                  placeholder="https://"
-                >
-              </div>
-
-              <div class="field full">
-                <label for="message">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  placeholder="Briefly describe your interest or planned collaboration."
-                ></textarea>
-              </div>
-
-              <div class="check">
-                <input
-                  id="nda-consent"
-                  name="nda_interest"
-                  type="checkbox"
-                  value="yes"
-                  required
-                >
-                <label for="nda-consent">
-                  I would like to receive information about the available
-                  technical documentation and evidence, and understand that
-                  confidential information may only be provided after an NDA
-                  has been concluded.
-                </label>
-              </div>
-
-              <div class="submit">
-                <button
-                  class="action primary"
-                  type="submit"
-                >
-                  Send Request
-                </button>
-                <p class="note">
-                  Your details are used to process your request. See our
-                  <a href="/en/legal">Privacy Policy</a>.
-                </p>
-                <div role="status">
-                  <p class="form-success" data-form-success hidden>
-                    Thank you. Your request has been sent. We will contact you personally.
-                  </p>
-                  <p class="form-error" data-form-error hidden>
-                    Your request could not be sent. Please email us instead:
-                    <a href={`mailto:${company.contact.email}`}>{company.contact.email}</a>
-                  </p>
-                </div>
-              </div>
-            </form>
+            <RequestForm currentLang="en" />
           </div>
         </div>
       </section>
@@ -901,55 +659,7 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
           </div>
 
           <div class="contacts">
-            <article class="contact">
-              <span class="contact-role">
-                CEO and Co-Founder
-              </span>
-
-              <h3>
-                {company.contact.name}
-              </h3>
-
-              <p class="address">
-                {company.legalName}<br>
-                {company.address.street}<br>
-                {company.address.postalCode} {company.address.city}<br>
-                {LOCALIZED_COUNTRY_NAMES.en}
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Legal Notice -->
-      <section class="section legal" id="impressum">
-        <div class="content">
-          <div class="legal-grid">
-            <div class="legal-copy">
-              <p class="meta">
-                Legal Notice / 11
-              </p>
-
-              <h2>
-                Legal &amp; Compliance
-              </h2>
-
-              <p>
-                {company.legalName}<br>
-                {company.address.street}<br>
-                {company.address.postalCode} {company.address.city}<br>
-                {LOCALIZED_COUNTRY_NAMES.en}
-              </p>
-
-              <div class="actions" style="margin-top: 24px;">
-                <a class="action secondary" href="/en/impressum">
-                  Impressum &amp; Company Details &rarr;
-                </a>
-                <a class="action ghost" href="/en/legal">
-                  Privacy Policy &rarr;
-                </a>
-              </div>
-            </div>
+            <ContactCard currentLang="en" />
           </div>
         </div>
       </section>

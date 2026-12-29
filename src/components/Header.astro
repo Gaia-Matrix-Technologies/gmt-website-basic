@@ -77,7 +77,6 @@ const languageLinks = SUPPORTED_LANGUAGES.map((language) => {
             aria-current={link.isCurrent ? "page" : undefined}
             hreflang={link.language}
             lang={link.language}
-            data-set-lang={link.language}
           >
             {link.label}
           </a>
@@ -90,3 +89,26 @@ const languageLinks = SUPPORTED_LANGUAGES.map((language) => {
     </button>
   </div>
 </header>
+
+<script>
+  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+  const menu = document.getElementById("site-menu");
+
+  function setMenu(open: boolean) {
+    menuButton?.setAttribute("aria-expanded", String(open));
+    menu?.classList.toggle("open", open);
+  }
+
+  menuButton?.addEventListener("click", () => {
+    setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+  });
+  menu?.addEventListener("click", (event) => {
+    if ((event.target as HTMLElement).closest("a")) setMenu(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
+      menuButton.focus();
+    }
+  });
+</script>

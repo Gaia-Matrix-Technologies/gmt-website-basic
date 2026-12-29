@@ -8,13 +8,6 @@ import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../data/languages.mjs';
   <script define:vars={{ defaultLanguage: DEFAULT_LANGUAGE, supportedLanguages: SUPPORTED_LANGUAGES }}>
     (function () {
       try {
-        const savedLang = localStorage.getItem('preferred-lang');
-
-        if (supportedLanguages.includes(savedLang)) {
-          window.location.replace('/' + savedLang);
-          return;
-        }
-
         const userLangs = navigator.languages || [navigator.language || ''];
         const browserLang = userLangs.map(function (lang) {
           return lang.toLowerCase().split('-')[0];

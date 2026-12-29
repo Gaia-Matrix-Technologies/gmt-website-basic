@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { test } from 'node:test';
+import { createApp } from './server.mjs';
+
+const ORIGIN = 'https://www.gmt-ag.com';
+const VALID = {
+  name: 'Ada\r\nBcc: x@example.com', company: 'Example', email: 'ada@example.com',
+  organisation_type: 'other', interest: 'heating', message: 'Hello', language: 'en', nda_interest: 'yes',
+};
+
+async function run(t, { status = 201, fail = false } = {}) {
+  const sent = [];
+  const app = createApp({
+    apiKey: 'test', from: 'from@example.com', to: 'to@example.com', allowedOrigins: [ORIGIN],
+    fetchImpl: async (url, options) => {
+      if (fail) throw new Error('offline');
+      sent.push(JSON.parse(options.body));
+      return new Response('{}', { status });
+    },
+  }).listen(0);
+  await once(app, 'listening');
+  t.after(() => app.close());
+  const post = (data, origin = ORIGIN) => fetch(`http://127.0.0.1:${app.address().port}/submit`, {
+    method: 'POST', headers: { Origin: origin }, body: new URLSearchParams(data),
+  });
+  return { sent, post };
+}
+
+test('forwards a valid enquiry with a safe subject and reply address', async (t) => {
+  const { sent, post } = await run(t);
+  const response = await post(VALID);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.equal(sent[0].replyTo.email, 'ada@example.com');
+  assert.doesNotMatch(sent[0].subject, /[\r\n]/);
+});
+
+test('rejects missing fields, bad emails, missing consent, oversized bodies and other origins', async (t) => {
+  const { sent, post } = await run(t);
+  assert.equal((await post({ ...VALID, company: '' })).status, 400);
+  assert.equal((await post({ ...VALID, email: 'nope' })).status, 400);
+  assert.equal((await post({ ...VALID, nda_interest: '' })).status, 400);
+  assert.equal((await post({ ...VALID, message: 'x'.repeat(30_000) })).status, 413);
+  assert.equal((await post(VALID, 'https://example.com')).status, 403);
+  assert.equal(sent.length, 0);
+});
+
+test('drops spam without sending an email', async (t) => {
+  const { sent, post } = await run(t);
+  assert.equal((await post({ ...VALID, 'bot-field': 'x' })).status, 200);
+  assert.equal(sent.length, 0);
+});
+
+test('reports failure when the email provider rejects or is unreachable', async (t) => {
+  assert.equal((await (await run(t, { status: 401 })).post(VALID)).status, 502);
+  assert.equal((await (await run(t, { fail: true })).post(VALID)).status, 500);
+});
+
+test('limits repeated submissions', async (t) => {
+  const { post } = await run(t);
+  for (let i = 0; i < 5; i += 1) assert.equal((await post(VALID)).status, 200);
+  assert.equal((await post(VALID)).status, 429);
+});

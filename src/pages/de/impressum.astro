@@ -4,7 +4,6 @@ import Backdrop from '../../components/Backdrop.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import company from '../../data/company.json';
-import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
 ---
 
 <Layout title={`Impressum | ${company.legalName}`} lang="de">
@@ -47,25 +46,25 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
             </article>
 
             {company.registrationNumber && (
-            <article class="doc-section">
-              <h2>Registereintrag</h2>
-              <p>
-                Eintragung im Handelsregister.<br />
-                <strong>Registergericht / Kanton:</strong> Handelsregister des Kantons Zürich<br />
-                <strong>Registernummer / Firmennummer:</strong> {company.registrationNumber}<br />
-                <strong>Rechtsform:</strong> Aktiengesellschaft (AG)
-              </p>
-            </article>
+              <article class="doc-section">
+                <h2>Registereintrag</h2>
+                <p>
+                  Eintragung im Handelsregister.<br />
+                  <strong>Registergericht / Kanton:</strong> Handelsregister des Kantons Zürich<br />
+                  <strong>Registernummer / Firmennummer:</strong> {company.registrationNumber}<br />
+                  <strong>Rechtsform:</strong> Aktiengesellschaft (AG)
+                </p>
+              </article>
             )}
 
             {company.vatId && (
-            <article class="doc-section">
-              <h2>Umsatzsteuer / Unternehmens-ID</h2>
-              <p>
-                Umsatzsteuer-Identifikationsnummer / Unternehmens-Identifikationsnummer (UID):<br />
-                {company.vatId}
-              </p>
-            </article>
+              <article class="doc-section">
+                <h2>Umsatzsteuer / Unternehmens-ID</h2>
+                <p>
+                  Umsatzsteuer-Identifikationsnummer / Unternehmens-Identifikationsnummer (UID):<br />
+                  {company.vatId}
+                </p>
+              </article>
             )}
 
             <article class="doc-section">

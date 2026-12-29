@@ -152,14 +152,6 @@ a {
    Type
 --------------------------------------- */
 
-.mono {
-  font-family: var(--mono);
-}
-
-.text-mono-small {
-  font: 400 .66rem/1.6 var(--mono);
-}
-
 .meta {
   align-items: center;
   color: var(--cyan);
@@ -695,8 +687,7 @@ h3 {
 .comparison-copy .meta,
 .opportunity-copy .meta,
 .nda-intro .meta,
-.form-head .meta,
-.legal-copy .meta {
+.form-head .meta {
   margin-bottom: 18px;
 }
 
@@ -1139,88 +1130,6 @@ blockquote {
 }
 
 /* ---------------------------------------
-   Legal
---------------------------------------- */
-
-.legal {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(8, 15, 26, .38),
-      rgba(4, 8, 14, .1)
-    );
-}
-
-.legal-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-}
-
-.legal-copy {
-  grid-column: 1 / span 4;
-}
-
-.legal-copy p:not(.meta) {
-  color: var(--muted);
-  font-size: .84rem;
-  line-height: 1.7;
-  margin-top: 18px;
-  max-width: 680px;
-}
-
-/* ---------------------------------------
-   Footer
---------------------------------------- */
-
-.footer {
-  padding: 34px 0 50px;
-}
-
-.footer-inner {
-  color: var(--muted);
-  display: flex;
-  font: 500 .66rem/1.6 var(--mono);
-  justify-content: space-between;
-  text-transform: uppercase;
-}
-
-/* ---------------------------------------
-   Toast
---------------------------------------- */
-
-.toast {
-  background: rgba(4, 8, 14, .94);
-  border: 1px solid var(--border-strong);
-  box-shadow:
-    0 0 30px rgba(6, 182, 212, .15),
-    inset 0 0 15px rgba(16, 185, 129, .03);
-  color: var(--text);
-  display: none;
-  font: 600 .66rem/1.4 var(--mono);
-  max-width: calc(100vw - 40px);
-  padding: 13px 17px;
-  position: fixed;
-  right: 20px;
-  top: 88px;
-  z-index: 30;
-}
-
-.toast::before {
-  background: var(--green);
-  border-radius: 50%;
-  box-shadow: 0 0 8px var(--green);
-  content: "";
-  display: inline-block;
-  height: 6px;
-  margin-right: 9px;
-  width: 6px;
-}
-
-.toast.visible {
-  display: block;
-}
-
-/* ---------------------------------------
    Accessibility
 --------------------------------------- */
 
@@ -1231,6 +1140,21 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
+}
+
+/* Five short fields: three on the first row, two on the second. */
+@media (min-width: 901px) {
+  .form {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .form .field:not(.full) {
+    grid-column: span 2;
+  }
+
+  .form .field:not(.full):has(select) {
+    grid-column: span 3;
+  }
 }
 
 /* ---------------------------------------
@@ -1279,7 +1203,6 @@ textarea:focus-visible {
   .platform,
   .comparison,
   .opportunity-layout,
-  .legal-grid,
   .nda {
     grid-template-columns: repeat(6, 1fr);
   }
@@ -1294,7 +1217,6 @@ textarea:focus-visible {
   .platform-intro,
   .comparison-copy,
   .opportunity-copy,
-  .legal-copy,
   .nda-intro,
   .points {
     grid-column: 1 / -1;
@@ -1496,7 +1418,6 @@ textarea:focus-visible {
   .platform-intro,
   .comparison-copy,
   .opportunity-copy,
-  .legal-copy,
   .nda-intro,
   .hero-copy {
     grid-column: 1;
@@ -1621,19 +1542,6 @@ textarea:focus-visible {
     margin-top: 24px;
   }
 
-  .legal-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .legal-copy {
-    grid-column: 1;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    gap: 9px;
-  }
-
   .quote {
     padding-left: 19px;
   }
@@ -1642,11 +1550,6 @@ textarea:focus-visible {
     font-size: 1.55rem;
   }
 
-  .toast {
-    left: 15px;
-    right: 15px;
-    top: 77px;
-  }
 }
 
 /* ---------------------------------------

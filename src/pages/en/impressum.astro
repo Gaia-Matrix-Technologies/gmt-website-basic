@@ -4,7 +4,6 @@ import Backdrop from '../../components/Backdrop.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import company from '../../data/company.json';
-import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
 ---
 
 <Layout title={`Impressum & Legal Information | ${company.legalName}`} lang="en">
@@ -47,25 +46,25 @@ import { LOCALIZED_COUNTRY_NAMES } from '../../data/languages.mjs';
             </article>
 
             {company.registrationNumber && (
-            <article class="doc-section">
-              <h2>Commercial Registry &amp; Corporate Structure</h2>
-              <p>
-                Registered in the Commercial Register.<br />
-                <strong>Register Court / Canton:</strong> Commercial Registry of the Canton of Zurich<br />
-                <strong>Registration Number / Company ID:</strong> {company.registrationNumber}<br />
-                <strong>Legal Form:</strong> Corporation (Aktiengesellschaft / AG)
-              </p>
-            </article>
+              <article class="doc-section">
+                <h2>Commercial Registry &amp; Corporate Structure</h2>
+                <p>
+                  Registered in the Commercial Register.<br />
+                  <strong>Register Court / Canton:</strong> Commercial Registry of the Canton of Zurich<br />
+                  <strong>Registration Number / Company ID:</strong> {company.registrationNumber}<br />
+                  <strong>Legal Form:</strong> Corporation (Aktiengesellschaft / AG)
+                </p>
+              </article>
             )}
 
             {company.vatId && (
-            <article class="doc-section">
-              <h2>VAT / Business Identification Number (UID)</h2>
-              <p>
-                VAT Identification Number / Swiss Business Identification Number (UID):<br />
-                {company.vatId}
-              </p>
-            </article>
+              <article class="doc-section">
+                <h2>VAT / Business Identification Number (UID)</h2>
+                <p>
+                  VAT Identification Number / Swiss Business Identification Number (UID):<br />
+                  {company.vatId}
+                </p>
+              </article>
             )}
 
             <article class="doc-section">
