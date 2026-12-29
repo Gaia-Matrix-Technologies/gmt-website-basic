@@ -5,12 +5,24 @@ import { SUPPORTED_LANGUAGES, getLocalizedPath } from '../data/languages.mjs';
 const PAGES = ['', '/impressum', '/legal'];
 
 export const GET: APIRoute = ({ site }) => {
-  const urls = PAGES.flatMap((page) =>
-    SUPPORTED_LANGUAGES.map((language) => `  <url><loc>${new URL(getLocalizedPath(language, page), site).href}</loc></url>`)
-  );
+  const urls = PAGES.flatMap((page) => {
+    const versions = SUPPORTED_LANGUAGES.map((language) => ({
+      language,
+      href: new URL(getLocalizedPath(language, page), site).href,
+    }));
+    const alternates = versions
+      .map(({ language, href }) => `<xhtml:link rel="alternate" hreflang="${language}" href="${href}"/>`)
+      .join('');
+
+    return versions.map(({ href }) => `  <url><loc>${href}</loc>${alternates}</url>`);
+  });
 
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join('\n')}
+</urlset>
+`,
     { headers: { 'Content-Type': 'application/xml' } }
   );
 };

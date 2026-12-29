@@ -9,7 +9,12 @@ import RequestForm from '../../components/RequestForm.astro';
 import company from '../../data/company.json';
 ---
 
-<Layout title={`${company.displayName} | Energie neu gedacht`} lang="de">
+<Layout
+  title={`Gedruckte Nanotechnologie für Energie | ${company.brandName}`}
+  description="Gaia Matrix Technologies AG in Zürich entwickelt dezentrale Energiesysteme mit gedruckter Nanotechnologie für Photovoltaik, Licht, Heizung und Speicherung."
+  lang="de"
+  isHomepage
+>
   <Backdrop />
 
   <div class="page" id="top">

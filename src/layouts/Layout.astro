@@ -4,26 +4,21 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import company from '../data/company.json';
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, getLocalizedPath, getSupportedLanguage } from '../data/languages.mjs';
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, getLocalizedPath, getPathWithoutLocale, getSupportedLanguage } from '../data/languages.mjs';
 
 interface Props {
   title: string;
-  description?: string;
+  description: string;
   lang?: string;
-  /** Set to false for pages that should stay out of search (404, language redirect). */
+  /** Set to false for pages that should stay out of search, such as the 404 page. */
   indexable?: boolean;
+  /** Adds company details for search engines. */
+  isHomepage?: boolean;
 }
 
-const descriptionsByLanguage = {
-  de: "Gaia Matrix Technologies AG entwickelt nanotechnologische Energiesysteme für Photovoltaik, Leuchttechnologie, Heizung und Energiespeicherung.",
-  en: "Gaia Matrix Technologies AG develops nanotechnology-based energy systems for photovoltaics, lighting, heating and energy storage.",
-} as const;
+const { title, description, lang = DEFAULT_LANGUAGE, indexable = true, isHomepage = false } = Astro.props;
 
-const { title, description, lang = DEFAULT_LANGUAGE, indexable = true } = Astro.props;
-
-const currentLanguage = getSupportedLanguage(lang) as keyof typeof descriptionsByLanguage;
-const pageDescription = description ?? descriptionsByLanguage[currentLanguage];
-
+const currentLanguage = getSupportedLanguage(lang);
 const absoluteUrl = (path: string) => new URL(path, Astro.site).href;
 const pagePath = Astro.url.pathname.replace(/\/$/, '');
 const canonicalUrl = absoluteUrl(pagePath);
@@ -31,6 +26,42 @@ const alternates = SUPPORTED_LANGUAGES.map((language) => ({
   language,
   href: absoluteUrl(getLocalizedPath(language, pagePath)),
 }));
+// The root page picks the visitor's language, so it is the default for the homepage.
+const defaultUrl = absoluteUrl(getPathWithoutLocale(pagePath) ? getLocalizedPath(DEFAULT_LANGUAGE, pagePath) : '/');
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': absoluteUrl('/#organization'),
+      name: company.displayName,
+      legalName: company.legalName,
+      alternateName: company.shortName,
+      url: absoluteUrl('/'),
+      logo: absoluteUrl('/logo.png'),
+      description,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: company.address.street,
+        postalCode: company.address.postalCode,
+        addressLocality: company.address.city,
+        addressCountry: 'CH',
+      },
+      ...(company.registrationNumber && {
+        identifier: { '@type': 'PropertyValue', propertyID: 'UID', value: company.registrationNumber },
+      }),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': absoluteUrl('/#website'),
+      name: company.brandName,
+      url: absoluteUrl('/'),
+      inLanguage: SUPPORTED_LANGUAGES,
+      publisher: { '@id': absoluteUrl('/#organization') },
+    },
+  ],
+};
 ---
 
 <!DOCTYPE html>
@@ -39,14 +70,18 @@ const alternates = SUPPORTED_LANGUAGES.map((language) => ({
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="generator" content={Astro.generator} />
-  <meta name="description" content={pageDescription}>
+  <meta name="description" content={description}>
   <meta name="theme-color" content="#04080e">
+  <!-- Google Search Console: keep, or access is lost -->
+  <meta name="google-site-verification" content="T2kAyhRMsW16eK941YIQ9QUTmMCk4EhJoD3ItY1O2_w" />
 
   <!-- Open Graph / Social Media -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content={pageDescription} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content={{ en: 'en_GB', de: 'de_DE' }[currentLanguage]} />
   <meta property="og:site_name" content={company.displayName} />
   <meta property="og:image" content={absoluteUrl('/og-image.png')} />
   <meta property="og:image:width" content="1200" />
@@ -60,13 +95,15 @@ const alternates = SUPPORTED_LANGUAGES.map((language) => ({
       {alternates.map(({ language, href }) => (
         <link rel="alternate" hreflang={language} href={href} />
       ))}
-      <link rel="alternate" hreflang="x-default" href={absoluteUrl(getLocalizedPath(DEFAULT_LANGUAGE, pagePath))} />
+      <link rel="alternate" hreflang="x-default" href={defaultUrl} />
     </>
   ) : (
     <meta name="robots" content="noindex" />
   )}
 
   <title>{title}</title>
+
+  {isHomepage && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
 </head>
 <body>
   <slot />

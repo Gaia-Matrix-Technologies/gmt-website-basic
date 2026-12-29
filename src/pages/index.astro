@@ -4,7 +4,11 @@ import company from '../data/company.json';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../data/languages.mjs';
 ---
 
-<Layout title={company.displayName} lang={DEFAULT_LANGUAGE} indexable={false}>
+<Layout
+  title={company.displayName}
+  description="Gaia Matrix Technologies AG in Zurich develops decentralised energy systems with printed nanotechnology for photovoltaics, lighting, heating and storage."
+  lang={DEFAULT_LANGUAGE}
+>
   <script define:vars={{ defaultLanguage: DEFAULT_LANGUAGE, supportedLanguages: SUPPORTED_LANGUAGES }}>
     (function () {
       try {
@@ -27,6 +31,10 @@ import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../data/languages.mjs';
   </noscript>
 
   <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #94a3b8; font-family: sans-serif;">
-    <p>Redirecting to your language...</p>
+    <p>
+      Redirecting to your language…
+      <a href="/en" hreflang="en" style="color: inherit;">English</a> /
+      <a href="/de" hreflang="de" lang="de" style="color: inherit;">Deutsch</a>
+    </p>
   </div>
 </Layout>

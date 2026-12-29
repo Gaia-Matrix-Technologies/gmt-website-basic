@@ -6,7 +6,11 @@ import Footer from '../../components/Footer.astro';
 import company from '../../data/company.json';
 ---
 
-<Layout title={`Impressum & Legal Information | ${company.legalName}`} lang="en">
+<Layout
+  title={`Impressum | ${company.legalName}`}
+  description="Legal notice of GMT Gaia Matrix Technologies AG, Zurich: company details, contact and commercial register number."
+  lang="en"
+>
   <Backdrop />
 
   <div class="page" id="top">

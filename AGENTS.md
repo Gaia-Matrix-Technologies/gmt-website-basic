@@ -25,7 +25,8 @@ src/
     company.json           company facts
     languages.mjs          locales and path helpers
   styles/global.css        design tokens and shared styles
-public/                    favicon, social preview image, robots.txt
+public/                    icons, logo, social preview image, robots.txt,
+                           Google Search Console file (google*.html; do not delete)
 form-service/
   server.mjs               validates the form and emails it through Brevo
   server.test.mjs          tests
@@ -49,6 +50,11 @@ render.yaml                hosting configuration for both services
 - Empty `registrationNumber`, `vatId`, `contact.photo` and `contact.linkedin` hide their part of the page. Leave unknown values empty, never a placeholder.
 - `registrationNumber` comes from the federal register (uid.admin.ch, 2026-12-29). It listed no VAT registration, so `vatId` is empty.
 - `website.url` sets canonical URLs and the sitemap.
+
+**Search (SEO)**
+- Give every page its own `title` and `description` in its language. Aim for about 60 and at most 155 characters.
+- `Layout.astro` adds canonical, language and social tags, plus company data on the homepages (`isHomepage`).
+- Describe only what the page itself says. Structured data must match visible content.
 
 **Content**
 - The client wants no patents, certificates or partners made public. Do not add claims about them, or about performance or returns, without the client's approval.
