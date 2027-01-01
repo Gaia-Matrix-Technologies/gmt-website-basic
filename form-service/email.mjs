@@ -91,7 +91,7 @@ function buildHtml({ name, company, message, email, details }) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f6;">
     <tr><td align="center" style="padding:28px 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #dbe3ec;">
-        <tr><td style="${FONT}padding:18px 26px;background:#04080e;border-bottom:3px solid #10b981;font-size:15px;font-weight:bold;color:#ffffff;">Gaia Matrix Technologies</td></tr>
+        <tr><td style="${FONT}padding:18px 26px;background:#04080e;border-bottom:3px solid #10b981;font-size:15px;font-weight:bold;color:#ffffff;">GMT Gaia Matrix Technologies AG</td></tr>
         <tr><td style="padding:26px;">
         <div style="${FONT}font-size:13px;color:#526075;">Neue Anfrage über die Website</div>
         <h1 style="${FONT}margin:4px 0 2px;font-size:22px;line-height:1.3;color:#0f172a;word-break:break-word;">${escapeHtml(name)}</h1>
