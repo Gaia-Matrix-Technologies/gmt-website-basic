@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
+import { buildEmail } from './email.mjs';
 import { createApp } from './server.mjs';
 
 const ORIGIN = 'https://www.gmt-ag.com';
@@ -85,4 +86,12 @@ test('builds a German email and escapes everything the visitor typed', async (t)
   assert.doesNotMatch(htmlContent, /<b>|href="https/);
   assert.match(htmlContent, /Energiespeicherung/);
   assert.match(textContent, /Interesse: Energiespeicherung/);
+});
+
+test('shows when the enquiry arrived, in Swiss time, and replies go to the visitor', () => {
+  const email = buildEmail(VALID, { from: 'from@example.com', to: 'to@example.com', receivedAt: new Date('2027-01-01T19:15:00Z') });
+  assert.match(email.htmlContent, /Freitag, 1\. Januar 2027 um 20:15 Uhr/);
+  assert.match(email.textContent, /Eingegangen am: Freitag, 1\. Januar 2027 um 20:15 Uhr/);
+  assert.equal(email.replyTo.email, VALID.email);
+  assert.match(email.htmlContent, /href="mailto:ada%40example\.com\?/);
 });

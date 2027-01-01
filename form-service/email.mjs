@@ -23,6 +23,10 @@ const LANGUAGES = { de: 'Deutsch', en: 'Englisch' };
 const FONT = 'font-family:Arial,Helvetica,sans-serif;';
 const FOOTER = 'Gesendet über das Formular auf www.gmt-ag.com';
 
+// Example: Freitag, 1. Januar 2027 um 20:15 Uhr
+const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Zurich' });
+const formatDate = (date) => `${dateFormat.format(date)} Uhr`;
+
 const label = (labels, value) => (Object.hasOwn(labels, value) ? labels[value] : value || '-');
 const oneLine = (text) => text.replace(/\s+/g, ' ');
 
@@ -30,10 +34,11 @@ const oneLine = (text) => text.replace(/\s+/g, ' ');
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export function buildEmail(values, { from, to }) {
+export function buildEmail(values, { from, to, receivedAt = new Date() }) {
   const name = oneLine(values.name);
   const company = oneLine(values.company);
   const details = [
+    ['Eingegangen am', formatDate(receivedAt)],
     ['E-Mail', values.email],
     ['Organisationstyp', label(ORGANISATION_TYPES, values.organisation_type)],
     ['Interesse', label(INTERESTS, values.interest)],
