@@ -49,7 +49,7 @@ export function buildEmail(values, { from, to, receivedAt = new Date() }) {
     sender: { name: 'GMT Website', email: from },
     to: [{ email: to }],
     replyTo: { email: values.email, name },
-    subject: `Website-Anfrage: ${name}, ${company}`,
+    subject: `[gmt-ag.com] Anfrage von ${name} - ${company}`,
     textContent: [
       'Neue Anfrage über die Website',
       `${name}\n${company}`,

@@ -80,7 +80,7 @@ test('builds a German email and escapes everything the visitor typed', async (t)
   t.mock.method(console, 'log', () => {});
   await post({ ...VALID, name: '<b>Ada</b>', message: 'Line 1\n<a href="https://example.com">x</a>', interest: 'energy-storage' });
   const [{ htmlContent, textContent, subject }] = sent;
-  assert.equal(subject, 'Website-Anfrage: <b>Ada</b>, Example');
+  assert.equal(subject, '[gmt-ag.com] Anfrage von <b>Ada</b> - Example');
   assert.match(htmlContent, /&lt;b&gt;Ada&lt;\/b&gt;/);
   assert.match(htmlContent, /Line 1<br>&lt;a href=&quot;/);
   assert.doesNotMatch(htmlContent, /<b>|href="https/);
