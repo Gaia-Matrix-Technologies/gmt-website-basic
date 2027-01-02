@@ -30,6 +30,7 @@ public/                    icons, logo, social preview image, robots.txt,
 form-service/
   server.mjs               validates the form and sends it through Brevo
   email.mjs                German email to the client (HTML and plain text)
+  spam.mjs                 decoy field and spam marking
   server.test.mjs          tests
 render.yaml                hosting configuration for both services
 ```
@@ -69,6 +70,8 @@ render.yaml                hosting configuration for both services
 - Field names in `RequestForm.astro` must match `FIELDS` in `form-service/server.mjs`. New select options also need a German label in `form-service/email.mjs`.
 - Escape all visitor text in the HTML email with `escapeHtml()`.
 - Show success only when the service returns `ok: true`.
+- `subject` in the form is a decoy for bots. Never give it a revealing name, class, comment or attribute in the page source. Filled in, the service answers 200, sends nothing and logs it.
+- Only the decoy may drop a message. Other spam signs add `[Spam?]` to the subject, so real enquiries still arrive.
 - The browser must call `/api/form` on the website's own domain, which Render rewrites to the service. Ad blockers block `onrender.com`, so never call it directly.
 - The free service sleeps when idle, so the form waits for `/health` before sending. Keep that.
 - Send email through Brevo's HTTP API: Render's free plan blocks SMTP.

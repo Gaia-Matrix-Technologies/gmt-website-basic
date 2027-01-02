@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { buildEmail } from './email.mjs';
-import { createApp } from './server.mjs';
+import { createApp, createRateLimiter } from './server.mjs';
 
 const ORIGIN = 'https://www.gmt-ag.com';
 const VALID = {
   name: 'Ada\r\nBcc: x@example.com', company: 'Example', email: 'ada@example.com',
   organisation_type: 'other', interest: 'heating', message: 'Hello', language: 'en', nda_interest: 'yes',
+  subject: '', elapsed: '20000',
 };
 
 async function run(t, { status = 201, fail = false, reply = { messageId: '<id-1>' } } = {}) {
@@ -49,10 +50,38 @@ test('rejects missing fields, bad emails, missing consent, oversized bodies and 
   assert.equal(sent.length, 0);
 });
 
-test('drops spam without sending an email', async (t) => {
+test('answers bots like people, but only logs them', async (t) => {
   const { sent, post } = await run(t);
-  assert.equal((await post({ ...VALID, 'bot-field': 'x' })).status, 200);
-  assert.equal(sent.length, 0);
+  const log = t.mock.method(console, 'log', () => {});
+  const person = await post(VALID);
+  // More than the limits allow, and with a missing field: the answer must not change.
+  for (let i = 0; i < 6; i += 1) {
+    const bot = await post({ ...VALID, subject: 'Hi', company: '' });
+    assert.equal(bot.status, person.status);
+    if (i === 0) assert.equal(await bot.text(), await person.text());
+  }
+  assert.equal(sent.length, 1);
+  assert.equal(log.mock.calls[1].arguments[0], 'Spam dropped: decoy field filled in, from a***@example.com');
+  assert.equal((await post(VALID)).status, 200);
+});
+
+test('marks suspicious messages but still delivers them', async (t) => {
+  const { sent, post } = await run(t);
+  t.mock.method(console, 'log', () => {});
+  await post({ ...VALID, elapsed: '900' });
+  await post({ ...VALID, elapsed: '' });
+  await post({ ...VALID, message: 'http://a.co http://b.co www.c.co' });
+  await post({ ...VALID, message: 'We sell SEO services' });
+  await post({ ...VALID, message: 'Our site is https://example.com. We plan solar for a large roof in Basel.' });
+  assert.deepEqual(sent.map((email) => email.subject.startsWith('[gmt-ag.com] [Spam?] Anfrage von')), [true, true, true, true, false]);
+});
+
+test('stops at the daily email limit', () => {
+  let time = 0;
+  const allow = createRateLimiter({ windowMs: 1000, maxTotal: 2, now: () => time });
+  assert.deepEqual([allow('all'), allow('all'), allow('all')], [true, true, false]);
+  time = 1001;
+  assert.equal(allow('all'), true);
 });
 
 test('reports failure when the email provider rejects or is unreachable', async (t) => {

@@ -14,6 +14,7 @@ const contentByLanguage = {
     email: 'Email',
     type: 'Organisation Type',
     interest: 'Area of Interest',
+    subject: 'Subject',
     message: 'Message',
     messagePlaceholder: 'Briefly describe your interest or planned collaboration.',
     select: 'Please select',
@@ -48,6 +49,7 @@ const contentByLanguage = {
     email: 'E-Mail',
     type: 'Organisationstyp',
     interest: 'Interessensbereich',
+    subject: 'Betreff',
     message: 'Nachricht',
     messagePlaceholder: 'Beschreiben Sie kurz Ihr Interesse oder Ihre geplante Zusammenarbeit.',
     select: 'Bitte auswählen',
@@ -84,9 +86,12 @@ const content = contentByLanguage[language];
 
 <form class="form" id="request-form" method="POST" data-endpoint={import.meta.env.PUBLIC_FORM_ENDPOINT}>
   <input type="hidden" name="language" value={language} />
-  <p class="form-trap" aria-hidden="true">
-    <input name="bot-field" tabindex="-1" autocomplete="off" />
-  </p>
+  {/* Decoy for bots. It must look like a normal field in the page source, so the script
+      below, not the markup, takes it away from keyboards and screen readers. */}
+  <div class="field subject-row">
+    <label for="subject">{content.subject}</label>
+    <input id="subject" name="subject" type="text" autocomplete="off" />
+  </div>
 
   <div class="field">
     <label for="name">{content.name} *</label>
@@ -153,6 +158,9 @@ const content = contentByLanguage[language];
       success: form.querySelector<HTMLElement>("[data-form-success]"),
       error: form.querySelector<HTMLElement>("[data-form-error]"),
     };
+    form.querySelector<HTMLElement>(".subject-row")!.inert = true;
+    const openedAt = performance.now();
+
     const showMessage = (name: keyof typeof messages) => {
       for (const [key, element] of Object.entries(messages)) {
         if (element) element.hidden = key !== name;
@@ -189,6 +197,7 @@ const content = contentByLanguage[language];
       try {
         const body = new URLSearchParams();
         new FormData(form).forEach((value, key) => body.append(key, String(value)));
+        body.append("elapsed", String(Math.round(performance.now() - openedAt)));
 
         // Check again: the service may have gone back to sleep.
         waking = undefined;

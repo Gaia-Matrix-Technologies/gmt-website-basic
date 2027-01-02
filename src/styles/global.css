@@ -1053,8 +1053,12 @@ blockquote {
   opacity: .6;
 }
 
-.form-trap {
-  display: none;
+.subject-row {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
 }
 
 /* ---------------------------------------

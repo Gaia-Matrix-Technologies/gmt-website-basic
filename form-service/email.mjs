@@ -34,7 +34,7 @@ const oneLine = (text) => text.replace(/\s+/g, ' ');
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export function buildEmail(values, { from, to, receivedAt = new Date() }) {
+export function buildEmail(values, { from, to, receivedAt = new Date(), possibleSpam = false }) {
   const name = oneLine(values.name);
   const company = oneLine(values.company);
   const details = [
@@ -49,7 +49,7 @@ export function buildEmail(values, { from, to, receivedAt = new Date() }) {
     sender: { name: 'GMT Website', email: from },
     to: [{ email: to }],
     replyTo: { email: values.email, name },
-    subject: `[gmt-ag.com] Anfrage von ${name} - ${company}`,
+    subject: `[gmt-ag.com]${possibleSpam ? ' [Spam?]' : ''} Anfrage von ${name} - ${company}`,
     textContent: [
       'Neue Anfrage über die Website',
       `${name}\n${company}`,
