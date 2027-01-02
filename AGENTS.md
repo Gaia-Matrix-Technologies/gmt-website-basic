@@ -28,9 +28,12 @@ src/
 public/                    icons, logo, social preview image, robots.txt,
                            Google Search Console file (google*.html; do not delete)
 form-service/
-  server.mjs               validates the form and sends it through Brevo
-  email.mjs                German email to the client (HTML and plain text)
+  server.mjs               entry point: routes, limits, and the steps from form to email
+  submission.mjs           checks the form fields, describes the sender for the logs
   spam.mjs                 decoy field and spam marking
+  email.mjs                German email to the client (HTML and plain text)
+  brevo.mjs                sends the email
+  rate-limiter.mjs         counts requests and emails
   server.test.mjs          tests
 render.yaml                hosting configuration for both services
 ```
@@ -64,10 +67,10 @@ render.yaml                hosting configuration for both services
 **Privacy**
 - Load analytics only through `AnalyticsConsent.astro`, after consent. Keep fonts self-hosted.
 - When a provider changes (Render, Brevo, Google Analytics), update both privacy policies.
-- Never log or store enquiry contents. Logs may hold only a masked sender address, Brevo's message ID and its reason for a rejection. Never commit API keys.
+- Logs may hold the sender's name, email and company, the recipient, and Brevo's ID or rejection reason. Never log the message. Both privacy policies describe this, so keep them in step. Never commit API keys.
 
 **Request form**
-- Field names in `RequestForm.astro` must match `FIELDS` in `form-service/server.mjs`. New select options also need a German label in `form-service/email.mjs`.
+- Field names in `RequestForm.astro` must match `FIELDS` in `form-service/submission.mjs`. New select options also need a German label in `form-service/email.mjs`.
 - Escape all visitor text in the HTML email with `escapeHtml()`.
 - Show success only when the service returns `ok: true`.
 - `subject` in the form is a decoy for bots. Never give it a revealing name, class, comment or attribute in the page source. Filled in, the service answers 200, sends nothing and logs it.

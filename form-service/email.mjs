@@ -1,7 +1,7 @@
 // Builds the German enquiry email that the client receives, as HTML and plain text.
 
 // Option values come from src/components/RequestForm.astro.
-const ORGANISATION_TYPES = {
+const ORGANISATION_TYPE_LABELS = {
   'private-investor': 'Privatinvestor',
   'institutional-investor': 'Institutioneller Investor',
   'family-office': 'Family Office',
@@ -9,7 +9,7 @@ const ORGANISATION_TYPES = {
   'technology-partner': 'Technologiepartner',
   other: 'Sonstige',
 };
-const INTERESTS = {
+const INTEREST_LABELS = {
   investment: 'Investment',
   photovoltaics: 'Photovoltaik',
   lighting: 'Leuchttechnologie',
@@ -18,7 +18,7 @@ const INTERESTS = {
   'industrial-partnership': 'Industriepartnerschaft',
   commercialisation: 'Kommerzialisierung',
 };
-const LANGUAGES = { de: 'Deutsch', en: 'Englisch' };
+const LANGUAGE_LABELS = { de: 'Deutsch', en: 'Englisch' };
 
 const FONT = 'font-family:Arial,Helvetica,sans-serif;';
 const FOOTER = 'Gesendet über das Formular auf www.gmt-ag.com';
@@ -27,37 +27,39 @@ const FOOTER = 'Gesendet über das Formular auf www.gmt-ag.com';
 const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Zurich' });
 const formatDate = (date) => `${dateFormat.format(date)} Uhr`;
 
-const label = (labels, value) => (Object.hasOwn(labels, value) ? labels[value] : value || '-');
-const oneLine = (text) => text.replace(/\s+/g, ' ');
+// Shows the value itself if it has no label yet.
+const getLabel = (labels, value) => (Object.hasOwn(labels, value) ? labels[value] : value || '-');
+const toSingleLine = (text) => text.replace(/\s+/g, ' ');
 
 // Everything a visitor typed must pass through this before it goes into the HTML.
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export function buildEmail(values, { from, to, receivedAt = new Date(), possibleSpam = false }) {
-  const name = oneLine(values.name);
-  const company = oneLine(values.company);
+// Returns the email in the format that Brevo's API expects.
+export function buildEmail(enquiry, { from, to, receivedAt = new Date(), isPossibleSpam = false }) {
+  const name = toSingleLine(enquiry.name);
+  const company = toSingleLine(enquiry.company);
   const details = [
     ['Eingegangen am', formatDate(receivedAt)],
-    ['E-Mail', values.email],
-    ['Organisationstyp', label(ORGANISATION_TYPES, values.organisation_type)],
-    ['Interesse', label(INTERESTS, values.interest)],
-    ['Sprache der Website', label(LANGUAGES, values.language)],
+    ['E-Mail', enquiry.email],
+    ['Organisationstyp', getLabel(ORGANISATION_TYPE_LABELS, enquiry.organisation_type)],
+    ['Interesse', getLabel(INTEREST_LABELS, enquiry.interest)],
+    ['Sprache der Website', getLabel(LANGUAGE_LABELS, enquiry.language)],
   ];
 
   return {
     sender: { name: 'GMT Website', email: from },
     to: [{ email: to }],
-    replyTo: { email: values.email, name },
-    subject: `[gmt-ag.com]${possibleSpam ? ' [Spam?]' : ''} Anfrage von ${name} - ${company}`,
+    replyTo: { email: enquiry.email, name },
+    subject: `[gmt-ag.com]${isPossibleSpam ? ' [Spam?]' : ''} Anfrage von ${name} - ${company}`,
     textContent: [
       'Neue Anfrage über die Website',
       `${name}\n${company}`,
-      values.message || '(keine Nachricht)',
+      enquiry.message || '(keine Nachricht)',
       details.map(([key, value]) => `${key}: ${value}`).join('\n'),
       `${FOOTER}\nZum Beantworten einfach auf diese E-Mail antworten.`,
     ].join('\n\n'),
-    htmlContent: buildHtml({ name, company, message: values.message, email: values.email, details }),
+    htmlContent: buildHtml({ name, company, message: enquiry.message, email: enquiry.email, details }),
   };
 }
 
